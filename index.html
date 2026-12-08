@@ -55,6 +55,11 @@
     background: #38bdf8;
     border-radius: 999px;
   }
+  .start-tier-btn.active {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(52, 211, 153, 0.65);
+    color: #6ee7b7;
+  }
   input:focus {
     outline: none;
     border-color: #38bdf8;
@@ -87,6 +92,11 @@
         <button data-app="dragon" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
           <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold">2</span>
           Legend Dragon Crafting
+        </button>
+        <button data-app="constitution" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">3</span>
+          Legend Constitution
+        </button>
       </nav>
     </div>
   </header>
@@ -128,7 +138,6 @@ function attachCommaFormatter(inputEl, onUpdate) {
    ============================================================================ */
 function renderStone() {
   preview.innerHTML = `
-    <!-- Top Compact Input & Presets Strip -->
     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-lg">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
@@ -156,9 +165,7 @@ function renderStone() {
       </div>
     </div>
 
-    <!-- Side-by-Side Comparison Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <!-- Mystic Stone Card -->
       <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
@@ -202,7 +209,6 @@ function renderStone() {
         </div>
       </section>
 
-      <!-- Darkened Stone Card -->
       <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
@@ -247,7 +253,6 @@ function renderStone() {
       </section>
     </div>
 
-    <!-- Smart Salary Recommendation Banner -->
     <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/60 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div class="flex items-start gap-2.5">
         <span class="px-2 py-1 rounded-md bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider shrink-0">Salary Tip</span>
@@ -339,17 +344,9 @@ function renderStone() {
 
 /* ============================================================================
    TAB 2: LEGEND DRAGON CRAFTING (LEGEND MATERIAL CALCULATOR)
-   - Target per Legend Equipment: 300 Legend Steel/Platinum, 100 Legend Orb/Quintessence/Fragment, 100 Legend Moon/Bauble/Anima
-   - 10-to-1 Combine Chain: 10 Rare -> 1 Epic, 10 Epic -> 1 Legend
-   - Combine Fees:
-       Rare:   2 Powder,   1,000 Darksteel,   2,000 Copper
-       Epic:  25 Powder,   5,000 Darksteel,  20,000 Copper
-       Legend: 125 Powder, 25,000 Darksteel, 100,000 Copper
-   - Base Totals (1 Equipment, 0 owned): 287,500 Powder | 87,500,000 Darksteel | 250,000,000 Copper
    ============================================================================ */
 function renderDragon() {
   preview.innerHTML = `
-    <!-- Top Compact Header & Readiness Progress Strip -->
     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
@@ -368,9 +365,7 @@ function renderDragon() {
       </div>
     </div>
 
-    <!-- Main 2-Column Compact Workspace -->
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
-      <!-- Left Card: What do you already have? (5 cols on XL) -->
       <section class="xl:col-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
@@ -384,9 +379,7 @@ function renderDragon() {
             </div>
           </div>
 
-          <!-- Compact Inventory Matrix -->
           <div class="mt-3 space-y-2.5">
-            <!-- Grade Column Headers -->
             <div class="grid grid-cols-12 gap-2 px-1 text-[11px] font-bold uppercase tracking-wider">
               <div class="col-span-4 text-slate-400">Material</div>
               <div class="col-span-8 grid grid-cols-3 gap-2 text-center">
@@ -396,7 +389,6 @@ function renderDragon() {
               </div>
             </div>
 
-            <!-- Row 0: Steel / Platinum -->
             <div class="grid grid-cols-12 gap-2 items-center bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
               <div class="col-span-4 pr-1">
                 <div class="text-xs font-bold text-white leading-snug">Steel / Platinum</div>
@@ -412,7 +404,6 @@ function renderDragon() {
               </div>
             </div>
 
-            <!-- Row 1: Evil Minded Orb / Quintessence / Illuminating Fragment -->
             <div class="grid grid-cols-12 gap-2 items-center bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
               <div class="col-span-4 pr-1">
                 <div class="text-xs font-bold text-white leading-snug">Evil Minded Orb / Quintessence / Illuminating Fragment</div>
@@ -428,7 +419,6 @@ function renderDragon() {
               </div>
             </div>
 
-            <!-- Row 2: Moon Shadow Stone / Exorcism Bauble / Anima Stone -->
             <div class="grid grid-cols-12 gap-2 items-center bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
               <div class="col-span-4 pr-1">
                 <div class="text-xs font-bold text-white leading-snug">Moon Shadow Stone / Exorcism Bauble / Anima Stone</div>
@@ -446,7 +436,6 @@ function renderDragon() {
           </div>
         </div>
 
-        <!-- Quick Recipe Reference Pill -->
         <div class="bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
           <span><strong class="text-sky-400">Rare:</strong> 2 Powder • 2k Copper • 1k DS</span>
           <span><strong class="text-rose-400">Epic:</strong> 10 Rare + 25 Powder • 20k Copper • 5k DS</span>
@@ -454,7 +443,6 @@ function renderDragon() {
         </div>
       </section>
 
-      <!-- Right Card: What you still need (7 cols on XL) -->
       <section class="xl:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
         <div>
           <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
@@ -467,7 +455,6 @@ function renderDragon() {
             </span>
           </div>
 
-          <!-- Remaining Materials Matrix Table -->
           <div class="mt-3 overflow-x-auto rounded-lg border border-slate-800">
             <table class="w-full text-left border-collapse text-xs">
               <thead>
@@ -507,7 +494,6 @@ function renderDragon() {
             </table>
           </div>
 
-          <!-- Total Resources Required KPI Cards -->
           <div class="mt-3">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Total Resources Required</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -538,7 +524,6 @@ function renderDragon() {
           </div>
         </div>
 
-        <!-- Smart Farming & Combine Action Plan Suggestion -->
         <div class="bg-gradient-to-r from-slate-950 via-slate-950 to-sky-950/40 border border-slate-800 rounded-lg p-3 flex items-start gap-2.5">
           <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider shrink-0 mt-0.5">Action Plan</span>
           <p id="dActionPlan" class="text-xs text-slate-300 leading-relaxed">
@@ -549,7 +534,6 @@ function renderDragon() {
     </div>
   `;
 
-  // Base targets for 1 Legend Dragon equipment
   const LEGEND_TARGETS = [300, 100, 100];
   const COMBINE_FEES = {
     rare: { powder: 2, darksteel: 1000, copper: 2000 },
@@ -597,7 +581,6 @@ function renderDragon() {
       totalR += needR;
       rareDeficits[m] = needR;
 
-      // Track Rare-equivalent completion percentage (1 Legend = 100 Rare)
       totalRareEquivTarget += LEGEND_TARGETS[m] * 100;
       totalRareEquivRemaining += needR;
 
@@ -626,13 +609,11 @@ function renderDragon() {
     document.getElementById('dCopper').textContent = fmt(copper);
     document.getElementById('dTotalCraftsBadge').textContent = `${fmt(totalR + totalE + totalL)} Total Combines`;
 
-    // Readiness progress
     const completed = Math.max(0, totalRareEquivTarget - totalRareEquivRemaining);
     const pct = totalRareEquivTarget > 0 ? Math.min(100, (completed / totalRareEquivTarget) * 100) : 100;
     document.getElementById('dProgressBar').style.width = `${pct.toFixed(1)}%`;
     document.getElementById('dProgressText').textContent = `${pct.toFixed(1)}%`;
 
-    // Action Plan Insight
     const planEl = document.getElementById('dActionPlan');
     if (totalR === 0 && totalE === 0 && totalL === 0) {
       planEl.innerHTML = `<strong class="text-emerald-400">All materials ready!</strong> You have 100% of the Legendary materials required to craft your Legend Dragon gear piece with zero combine fees remaining.`;
@@ -644,17 +625,15 @@ function renderDragon() {
     }
   }
 
-  // Attach input listeners
   preview.querySelectorAll('.d-input').forEach((inp) => {
     attachCommaFormatter(inp, calculateDragon);
   });
 
-  // Sample & Reset buttons
   document.getElementById('dSample').addEventListener('click', () => {
     const sampleData = [
-      [4500, 110, 45], // Steel/Plat
-      [1800, 35, 18],  // Orb/Quint/Frag
-      [2100, 40, 22]   // Moon/Bauble/Anima
+      [4500, 110, 45],
+      [1800, 35, 18],
+      [2100, 40, 22]
     ];
     preview.querySelectorAll('.d-input').forEach((inp) => {
       const m = Number(inp.dataset.mat);
@@ -673,117 +652,253 @@ function renderDragon() {
 }
 
 /* ============================================================================
-   TAB 3: LEGEND CONSTITUTION CRAFTING PLANNER
+   TAB 3: LEGEND CONSTITUTION CALCULATOR
+   - Herb Leaf / Reishi / Herb Root kept together as one unified Herb
+   - Start crafting from: 'uc' | 'rare' | 'epic'
+   - Rare:   10 UC,   2 Life Essence,   1,000 Copper,    500 Energy
+   - Epic:   10 Rare, 10 Life Essence,  10,000 Copper,  2,500 Energy
+   - Legend: 10 Epic, 50 Life Essence,  50,000 Copper, 12,500 Energy
    ============================================================================ */
 function renderConstitution() {
+  let startTier = 'uc'; // 'uc' | 'rare' | 'epic'
+
   preview.innerHTML = `
     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col gap-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+      <!-- Header & Controls -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold text-white">Legend Constitution Promotion Planner</h1>
-            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Tier 15 → Tier 16+</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold text-white">Legend Constitution Calculator</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Herb Leaf / Reishi / Herb Root</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Plan Legendary Herbs, Promoting Pills, and Unihorn Slices needed for high-tier Constitution breakthroughs.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Choose where crafting starts (UC, Rare, or Epic) and enter target Legend Herbs to calculate required materials.</p>
         </div>
-        <div class="flex items-center gap-2">
-          <label for="cTierSelect" class="text-xs font-semibold text-slate-300">Target Tier:</label>
-          <select id="cTierSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-300">
-            <option value="1">Tier 15 → 16 (1x Set)</option>
-            <option value="2">Tier 16 → 17 (2x Set)</option>
-            <option value="3">Tier 17 → 18 (3x Set)</option>
-          </select>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Start Tier Selector -->
+          <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-lg p-1" role="group" aria-label="Start crafting from">
+            <span class="text-[11px] font-semibold text-slate-400 px-2">Start From:</span>
+            <button type="button" data-start="uc" class="start-tier-btn active px-2.5 py-1 rounded-md border border-transparent text-xs font-bold text-slate-300 hover:text-white cursor-pointer">UC</button>
+            <button type="button" data-start="rare" class="start-tier-btn px-2.5 py-1 rounded-md border border-transparent text-xs font-bold text-slate-300 hover:text-white cursor-pointer">Rare</button>
+            <button type="button" data-start="epic" class="start-tier-btn px-2.5 py-1 rounded-md border border-transparent text-xs font-bold text-slate-300 hover:text-white cursor-pointer">Epic</button>
+          </div>
+
+          <!-- Legend Herb Input -->
+          <div class="relative flex-1 sm:w-44">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold uppercase tracking-wider text-amber-400">LEG</span>
+            <input type="text" id="cLegendHerbInput" inputmode="numeric" autocomplete="off" value="50" placeholder="50"
+              aria-label="Legend Herb count"
+              class="w-full pl-11 pr-3 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-sm font-bold text-amber-300 placeholder-slate-600">
+          </div>
+
+          <button type="button" data-herb="10" class="c-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">10</button>
+          <button type="button" data-herb="50" class="c-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">50</button>
+          <button type="button" data-herb="100" class="c-preset px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">100</button>
+          <button type="button" id="cClear" class="px-2.5 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/50 text-xs font-semibold text-rose-300 cursor-pointer">Clear</button>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <!-- Owned Herbs Input -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Owned Legendary Herbs</div>
+      <!-- Required Herbs & Resources Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- Herbs Needed (7 cols) -->
+        <section class="lg:col-span-7 bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
           <div>
-            <label class="text-[11px] text-slate-400 block mb-1">Legend Flower Oil / Herb Leaf</label>
-            <input type="text" id="cOwnedHerb" placeholder="0" inputmode="numeric" class="c-input w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-white">
-          </div>
-          <div>
-            <label class="text-[11px] text-slate-400 block mb-1">Legend Promoting Pill</label>
-            <input type="text" id="cOwnedPill" placeholder="0" inputmode="numeric" class="c-input w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-white">
-          </div>
-          <div>
-            <label class="text-[11px] text-slate-400 block mb-1">Legend Unihorn Slice</label>
-            <input type="text" id="cOwnedHorn" placeholder="0" inputmode="numeric" class="c-input w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-white">
-          </div>
-        </div>
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                Required Herbs Needed (Herb Leaf / Reishi / Herb Root)
+              </div>
+              <span id="cStartBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                Starting from UC
+              </span>
+            </div>
 
-        <!-- Required Breakdown -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
-          <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2.5">Remaining Materials</div>
-            <div class="space-y-2 text-xs">
-              <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
-                <span class="text-slate-300">Legend Flower Oil / Leaf</span>
-                <span id="cNeedHerb" class="font-extrabold text-white">50</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div id="cCardUC" class="bg-slate-900 border border-slate-800 rounded-lg p-3">
+                <div class="text-[11px] font-semibold text-slate-400">UC Herb</div>
+                <div id="cNeedUC" class="text-xl font-extrabold text-emerald-300 mt-1">50,000</div>
+                <div id="cSubUC" class="text-[10px] text-slate-500 mt-0.5">10 per Rare</div>
               </div>
-              <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
-                <span class="text-slate-300">Legend Promoting Pill</span>
-                <span id="cNeedPill" class="font-extrabold text-white">25</span>
+              <div id="cCardRare" class="bg-slate-900 border border-sky-500/25 rounded-lg p-3 glow-rare">
+                <div class="text-[11px] font-semibold text-sky-400">Rare Herb</div>
+                <div id="cNeedRare" class="text-xl font-extrabold text-white mt-1">5,000</div>
+                <div id="cSubRare" class="text-[10px] text-slate-500 mt-0.5">10 per Epic</div>
               </div>
-              <div class="flex justify-between items-center py-1.5">
-                <span class="text-slate-300">Legend Unihorn Slice</span>
-                <span id="cNeedHorn" class="font-extrabold text-white">15</span>
+              <div id="cCardEpic" class="bg-slate-900 border border-rose-500/25 rounded-lg p-3 glow-epic">
+                <div class="text-[11px] font-semibold text-rose-400">Epic Herb</div>
+                <div id="cNeedEpic" class="text-xl font-extrabold text-white mt-1">500</div>
+                <div id="cSubEpic" class="text-[10px] text-slate-500 mt-0.5">10 per Legend</div>
+              </div>
+              <div class="bg-slate-900 border border-amber-500/25 rounded-lg p-3 glow-legend">
+                <div class="text-[11px] font-semibold text-amber-400">Legend Herb</div>
+                <div id="cNeedLegend" class="text-xl font-extrabold text-amber-300 mt-1">50</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">Target Output</div>
               </div>
             </div>
           </div>
-          <div class="mt-3 pt-2.5 border-t border-slate-800 flex justify-between text-xs">
-            <span class="text-slate-400">Epic Herb Equivalent:</span>
-            <span id="cEpicEquiv" class="font-bold text-rose-400">900 Epic</span>
-          </div>
-        </div>
 
-        <!-- Currency & Tip -->
-        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Estimated Breakthrough Cost</div>
-            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-              <div class="text-[11px] text-slate-400">Energy Required</div>
-              <div id="cEnergy" class="text-lg font-extrabold text-emerald-400">2,500,000</div>
-            </div>
-            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
-              <div class="text-[11px] text-slate-400">Copper Required</div>
-              <div id="cCopper" class="text-lg font-extrabold text-amber-300">5,000,000</div>
-            </div>
+          <!-- Per-Tier Recipe Reference -->
+          <div class="bg-slate-900/80 border border-slate-800/90 rounded-lg p-3 text-[11px] text-slate-300 space-y-1">
+            <div class="font-bold text-slate-200 uppercase tracking-wider text-[10px]">Crafting Rates per Tier</div>
+            <div>• <strong class="text-sky-400">Rare:</strong> 10 UC + 2 Life Essence + 1,000 Copper + 500 Energy</div>
+            <div>• <strong class="text-rose-400">Epic:</strong> 10 Rare + 10 Life Essence + 10,000 Copper + 2,500 Energy</div>
+            <div>• <strong class="text-amber-400">Legend:</strong> 10 Epic + 50 Life Essence + 50,000 Copper + 12,500 Energy</div>
           </div>
-          <p class="text-[11px] text-slate-400 mt-2">Tip: Farm Magic Square 8F/9F Herb Chambers and craft Epic herbs 10:1 into Legendary.</p>
-        </div>
+        </section>
+
+        <!-- Total Resources Needed (5 cols) -->
+        <section class="lg:col-span-5 bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Total Resources Needed</div>
+
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400 font-semibold">Life Essence</span>
+              <span id="cEssenceBreakdown" class="text-[10px] text-slate-500 text-right">10,000 + 5,000 + 2,500</span>
+            </div>
+            <div id="cTotalEssence" class="text-xl sm:text-2xl font-extrabold text-sky-300 mt-0.5">17,500</div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400 font-semibold">Copper</span>
+              <span id="cCopperBreakdown" class="text-[10px] text-slate-500 text-right">5,000,000 + 5,000,000 + 2,500,000</span>
+            </div>
+            <div id="cTotalCopper" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-0.5">12,500,000</div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-slate-900 border border-slate-800">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-400 font-semibold">Energy</span>
+              <span id="cEnergyBreakdown" class="text-[10px] text-slate-500 text-right">2,500,000 + 1,250,000 + 625,000</span>
+            </div>
+            <div id="cTotalEnergy" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-0.5">4,375,000</div>
+          </div>
+        </section>
       </div>
     </div>
   `;
 
-  const tierSelect = document.getElementById('cTierSelect');
-  const getVal = (id) => Number(document.getElementById(id).value.replace(/\D/g, '')) || 0;
+  const herbInput = document.getElementById('cLegendHerbInput');
+  const getLegendCount = () => {
+    const digits = herbInput.value.replace(/\D/g, '');
+    return digits ? Math.max(0, Math.floor(Number(digits))) : 0;
+  };
 
-  function calcConst() {
-    const mult = Number(tierSelect.value) || 1;
-    const reqHerb = 50 * mult;
-    const reqPill = 25 * mult;
-    const reqHorn = 15 * mult;
+  function calculateConstitution() {
+    const legendCount = getLegendCount();
+    const epicCount = legendCount * 10;
+    const rareCount = epicCount * 10;
+    const ucCount = rareCount * 10;
 
-    const remHerb = Math.max(0, reqHerb - getVal('cOwnedHerb'));
-    const remPill = Math.max(0, reqPill - getVal('cOwnedPill'));
-    const remHorn = Math.max(0, reqHorn - getVal('cOwnedHorn'));
+    // Craft counts needed based on starting tier:
+    // - From UC:   craft Rare (rareCount), craft Epic (epicCount), craft Legend (legendCount)
+    // - From Rare: start with Rare (rareCount), craft Epic (epicCount), craft Legend (legendCount)
+    // - From Epic: start with Epic (epicCount), craft Legend (legendCount)
+    const craftRareCount = startTier === 'uc' ? rareCount : 0;
+    const craftEpicCount = (startTier === 'uc' || startTier === 'rare') ? epicCount : 0;
+    const craftLegendCount = legendCount;
 
-    document.getElementById('cNeedHerb').textContent = remHerb === 0 ? '✓ Done' : fmt(remHerb);
-    document.getElementById('cNeedPill').textContent = remPill === 0 ? '✓ Done' : fmt(remPill);
-    document.getElementById('cNeedHorn').textContent = remHorn === 0 ? '✓ Done' : fmt(remHorn);
+    const essRare = craftRareCount * 2;
+    const essEpic = craftEpicCount * 10;
+    const essLegend = craftLegendCount * 50;
+    const totalEssence = essRare + essEpic + essLegend;
 
-    const totalRem = remHerb + remPill + remHorn;
-    document.getElementById('cEpicEquiv').textContent = `${fmt(totalRem * 10)} Epic`;
-    document.getElementById('cEnergy').textContent = fmt(2500000 * mult);
-    document.getElementById('cCopper').textContent = fmt(5000000 * mult);
+    const copRare = craftRareCount * 1000;
+    const copEpic = craftEpicCount * 10000;
+    const copLegend = craftLegendCount * 50000;
+    const totalCopper = copRare + copEpic + copLegend;
+
+    const engRare = craftRareCount * 500;
+    const engEpic = craftEpicCount * 2500;
+    const engLegend = craftLegendCount * 12500;
+    const totalEnergy = engRare + engEpic + engLegend;
+
+    const ucEl = document.getElementById('cNeedUC');
+    const rareEl = document.getElementById('cNeedRare');
+    const epicEl = document.getElementById('cNeedEpic');
+    const legEl = document.getElementById('cNeedLegend');
+
+    const subUC = document.getElementById('cSubUC');
+    const subRare = document.getElementById('cSubRare');
+    const subEpic = document.getElementById('cSubEpic');
+    const badgeEl = document.getElementById('cStartBadge');
+
+    if (startTier === 'uc') {
+      badgeEl.textContent = 'Starting from UC';
+      ucEl.textContent = fmt(ucCount);
+      rareEl.textContent = fmt(rareCount);
+      epicEl.textContent = fmt(epicCount);
+      subUC.textContent = '10 per Rare (Crafted)';
+      subRare.textContent = '10 per Epic (Crafted)';
+      subEpic.textContent = '10 per Legend (Crafted)';
+    } else if (startTier === 'rare') {
+      badgeEl.textContent = 'Starting from Rare';
+      ucEl.textContent = '—';
+      rareEl.textContent = fmt(rareCount);
+      epicEl.textContent = fmt(epicCount);
+      subUC.textContent = 'Skipped (Start Rare)';
+      subRare.textContent = 'Starting Rare Needed';
+      subEpic.textContent = '10 per Legend (Crafted)';
+    } else {
+      badgeEl.textContent = 'Starting from Epic';
+      ucEl.textContent = '—';
+      rareEl.textContent = '—';
+      epicEl.textContent = fmt(epicCount);
+      subUC.textContent = 'Skipped (Start Epic)';
+      subRare.textContent = 'Skipped (Start Epic)';
+      subEpic.textContent = 'Starting Epic Needed';
+    }
+
+    legEl.textContent = fmt(legendCount);
+
+    document.getElementById('cTotalEssence').textContent = fmt(totalEssence);
+    document.getElementById('cTotalCopper').textContent = fmt(totalCopper);
+    document.getElementById('cTotalEnergy').textContent = fmt(totalEnergy);
+
+    const essParts = [];
+    if (craftRareCount > 0) essParts.push(fmt(essRare));
+    if (craftEpicCount > 0) essParts.push(fmt(essEpic));
+    essParts.push(fmt(essLegend));
+    document.getElementById('cEssenceBreakdown').textContent = essParts.join(' + ');
+
+    const copParts = [];
+    if (craftRareCount > 0) copParts.push(fmt(copRare));
+    if (craftEpicCount > 0) copParts.push(fmt(copEpic));
+    copParts.push(fmt(copLegend));
+    document.getElementById('cCopperBreakdown').textContent = copParts.join(' + ');
+
+    const engParts = [];
+    if (craftRareCount > 0) engParts.push(fmt(engRare));
+    if (craftEpicCount > 0) engParts.push(fmt(engEpic));
+    engParts.push(fmt(engLegend));
+    document.getElementById('cEnergyBreakdown').textContent = engParts.join(' + ');
   }
 
-  preview.querySelectorAll('.c-input').forEach((inp) => attachCommaFormatter(inp, calcConst));
-  tierSelect.addEventListener('change', calcConst);
-  calcConst();
+  preview.querySelectorAll('.start-tier-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      startTier = btn.dataset.start;
+      preview.querySelectorAll('.start-tier-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.start === startTier);
+      });
+      calculateConstitution();
+    });
+  });
+
+  attachCommaFormatter(herbInput, calculateConstitution);
+
+  preview.querySelectorAll('.c-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const count = Number(btn.dataset.herb);
+      herbInput.value = fmt(count);
+      calculateConstitution();
+    });
+  });
+
+  document.getElementById('cClear').addEventListener('click', () => {
+    herbInput.value = '';
+    calculateConstitution();
+  });
+
+  calculateConstitution();
 }
 
 /* ============================================================================
