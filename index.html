@@ -4,22 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#111827">
-<title>My Calculators</title>
+<title>MIR4 Calculators</title>
 <style>
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172033;background:#f4f6fa}
-*{box-sizing:border-box}body{margin:0;min-height:100vh}
+:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f9fafb;background:#111827}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111827;color:#f9fafb}
 .app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
 .sidebar{background:#111827;color:#f9fafb;padding:24px 15px;display:flex;flex-direction:column;gap:18px}
 .brand{font-size:20px;font-weight:800;letter-spacing:.08em;padding:3px 10px 12px}
 .nav{display:grid;gap:8px}.nav button{border:0;background:transparent;color:#cbd5e1;text-align:left;padding:13px 14px;border-radius:10px;font-size:14px;cursor:pointer}
 .nav button:hover,.nav button.active{background:#263449;color:white}.nav button.active{box-shadow:inset 3px 0 #60a5fa}
 .side-note{margin-top:auto;color:#94a3b8;font-size:12px;line-height:1.5;padding:10px}
-main{padding:34px;min-width:0}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
-h1{font-size:25px;margin:0;color:#111827}.sub{color:#64748b;font-size:14px;margin-top:6px}
-.pill{background:#e0f2fe;color:#075985;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700}
-.panel{max-width:900px;margin:auto;background:white;border:1px solid #e5eaf1;border-radius:18px;box-shadow:0 10px 35px #1720330b;padding:clamp(18px,4vw,34px)}
+main{padding:34px;min-width:0;background:#111827;color:#f9fafb}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
+h1{font-size:25px;margin:0;color:#f9fafb}.sub{color:#9ca3af;font-size:14px;margin-top:6px}
+.pill{background:#1e3a8a;color:#bfdbfe;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700}
+.panel{max-width:900px;margin:auto;background:#1f2937;border:1px solid #374151;border-radius:18px;box-shadow:0 10px 35px #00000033;padding:clamp(18px,4vw,34px);color:#f9fafb}
 .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
-.panel h2{font-size:21px;margin:0}.panel p{color:#64748b;font-size:14px;margin:6px 0 0}
+.panel h2{font-size:21px;margin:0;color:#f9fafb}.panel p{color:#9ca3af;font-size:14px;margin:6px 0 0}
 .display{width:100%;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:17px;text-align:right;font-size:30px;font-weight:650;min-height:70px;overflow-wrap:anywhere;margin-bottom:14px}
 .keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .key{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:15px 8px;font-size:17px;font-weight:600;cursor:pointer;color:#1e293b}
@@ -29,98 +29,178 @@ h1{font-size:25px;margin:0;color:#111827}.sub{color:#64748b;font-size:14px;margi
 input,select{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white;color:#172033}
 .result{margin-top:18px;padding:17px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:11px;color:#1e3a8a;font-size:18px;font-weight:700;overflow-wrap:anywhere}
 .action{border:0;background:#2563eb;color:white;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer;margin-top:17px}.action:hover{background:#1d4ed8}
-.empty{color:#64748b;text-align:center;padding:25px}
-footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:24px}
+.empty{color:#d1d5db;text-align:center;padding:25px}
+footer{text-align:center;color:#9ca3af;font-size:12px;margin-top:24px}
 @media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{padding:14px;gap:10px}.brand{padding:3px 5px}.nav{display:flex;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap;padding:10px 12px}.side-note{display:none}main{padding:20px 13px}.topline{align-items:flex-start}.form-grid{grid-template-columns:1fr}.panel{padding:18px}.key{padding:13px 5px}}
-</style>
+
+/* Stone Salary Calculator */
+.stone-tool{background:#111827;color:white;font-family:Arial,sans-serif;padding:10px;border-radius:12px}
+.stone-tool h2{margin:0 0 18px;font-size:24px;color:white}
+.stone-tool p{color:#d1d5db;margin:14px 0}
+.stone-tool .card{background:#1f2937;padding:18px;border-radius:14px;margin:12px 0;min-width:0}
+.stone-tool .amount-card{max-width:453px}
+.stone-tool .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stone-tool .results .card{margin:0;padding:18px}
+.stone-tool h3{font-size:18px;margin:18px 0;color:white}
+.stone-tool label{font-size:14px;display:block;color:#fff}
+.stone-tool input{width:100%;padding:15px;border-radius:9px;border:0;font-size:18px;margin-top:8px;background:white;color:#111827;outline:none}
+.stone-tool input:focus{box-shadow:0 0 0 2px #60a5fa}
+.stone-tool .result{color:#4ade80;font-size:26px;font-weight:bold;margin:16px 0}
+.stone-tool .gold{color:#facc15;font-size:24px;font-weight:bold;margin-top:16px}
+.stone-tool hr{border:0;border-top:2px solid #d1d5db;margin:16px 0 10px}
+@media(max-width:650px){.stone-tool .results{grid-template-columns:1fr}.stone-tool .amount-card{max-width:100%}}
+\n</style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">MY CALCULATORS</div>
+    <div class="brand">MIR4 CALCULATORS</div>
     <nav class="nav" id="nav" aria-label="Calculator apps">
-      <button class="active" data-app="basic">1&nbsp; Basic Calculator</button>
-      <button data-app="scientific">2&nbsp; Scientific Calculator</button>
-      <button data-app="percentage">3&nbsp; Percentage Calculator</button>
-      <button data-app="age">4&nbsp; Age Calculator</button>
-      <button data-app="converter">5&nbsp; Unit Converter</button>
+      <button class="active" data-app="stone">1&nbsp; Stone Salary Calculator</button>
+      <button data-app="dragon">2&nbsp; Legend Dragon Crafting</button>
+      <button data-app="constitution">3&nbsp; Legend Constitution Crafting</button>
     </nav>
-    <div class="side-note">Choose a calculator to open it in the preview area. Your calculations stay in your browser.</div>
+    <div class="side-note">Choose a MIR4 calculator from the tabs above.</div>
   </aside>
   <main>
     <div class="topline">
-      <div><h1>Apps</h1><div class="sub">Choose a tool from the sidebar to get started.</div></div>
-      <span class="pill">FREE CALCULATORS</span>
+      <div><h1>MIR4 Calculators</h1><div class="sub">Choose one of the three calculators.</div></div>
+      <span class="pill">MIR4 TOOLS</span>
     </div>
     <section class="panel" id="preview" aria-live="polite"></section>
-    <footer>Free to use · No account required · Works on desktop and mobile</footer>
+    <footer>MIR4 Calculators · Works on desktop and mobile</footer>
   </main>
 </div>
 <script>
 const preview=document.getElementById('preview');
 const nav=document.getElementById('nav');
-function field(label,id,type='number',placeholder='Enter a value'){return `<div class="field"><label for="${id}">${label}</label><input id="${id}" type="${type}" placeholder="${placeholder}" ${type==='number'?'step="any"':''}></div>`}
+
+const calculators = {
+  dragon: {
+    title: 'Legend Dragon Crafting',
+    description: 'Calculate materials and costs for Legend Dragon crafting.',
+    note: 'Add the Legend Dragon crafting code to this tab when ready.'
+  },
+  constitution: {
+    title: 'Legend Constitution Crafting',
+    description: 'Calculate materials and costs for Legend Constitution crafting.',
+    note: 'Add the Legend Constitution crafting code to this tab when ready.'
+  }
+};
+
+function stone(){
+  preview.innerHTML=`
+    <div class="stone-tool">
+      <h2>Darksteel Calculator</h2>
+      <p>Enter your available Darksteel amount.</p>
+      <div class="card amount-card">
+        <label for="stoneAmount">Available Darksteel</label>
+        <input type="text" id="stoneAmount" inputmode="numeric" autocomplete="off" placeholder="Enter amount">
+      </div>
+      <div class="results">
+        <div class="card">
+          <h3>Mystic Stone</h3>
+          <p>2,000 Darksteel / piece</p>
+          <p>160 Clan Coins / piece</p>
+          <div class="result" id="mPieces">0 pieces</div>
+          <p>Clan Coins required: <b id="mCoins">0</b></p>
+          <hr>
+          <label for="mGold">Gold Value per Piece (Optional)</label>
+          <input type="text" inputmode="decimal" autocomplete="off" id="mGold" placeholder="0.00">
+          <p>Total Gold Value:</p>
+          <div class="gold" id="mTotalGold">0.00</div>
+        </div>
+        <div class="card">
+          <h3>Darkened Stone</h3>
+          <p>4,500 Darksteel / piece</p>
+          <p>375 Clan Coins / piece</p>
+          <div class="result" id="dPieces">0 pieces</div>
+          <p>Clan Coins required: <b id="dCoins">0</b></p>
+          <hr>
+          <label for="dGold">Gold Value per Piece (Optional)</label>
+          <input type="text" inputmode="decimal" autocomplete="off" id="dGold" placeholder="0.00">
+          <p>Total Gold Value:</p>
+          <div class="gold" id="dTotalGold">0.00</div>
+        </div>
+      </div>
+    </div>`;
+
+  const amountInput = document.getElementById('stoneAmount');
+  function fmt(n){return n.toLocaleString('en-US');}
+  function getAmount(){return Number(amountInput.value.replace(/,/g,''))||0;}
+  function getGold(id){
+    const value=Number(document.getElementById(id).value);
+    return Number.isFinite(value)?Math.min(9.99,Math.max(0,value)):0;
+  }
+  function calculate(){
+    const amount=Math.max(0,Math.floor(getAmount()));
+    const mysticPieces=Math.floor(amount/2000);
+    const darkenedPieces=Math.floor(amount/4500);
+    const mysticGold=getGold('mGold');
+    const darkenedGold=getGold('dGold');
+
+    document.getElementById('mPieces').textContent=fmt(mysticPieces)+' pieces';
+    document.getElementById('mCoins').textContent=fmt(mysticPieces*160);
+    document.getElementById('dPieces').textContent=fmt(darkenedPieces)+' pieces';
+    document.getElementById('dCoins').textContent=fmt(darkenedPieces*375);
+    document.getElementById('mTotalGold').textContent=(mysticPieces*mysticGold).toFixed(2);
+    document.getElementById('dTotalGold').textContent=(darkenedPieces*darkenedGold).toFixed(2);
+  }
+
+  amountInput.addEventListener('input',function(){
+    const cursor=this.selectionStart;
+    const oldValue=this.value;
+    const digitsBeforeCursor=oldValue.slice(0,cursor).replace(/\D/g,'').length;
+    const digits=oldValue.replace(/\D/g,'');
+    const formatted=digits?Number(digits).toLocaleString('en-US'):'';
+    this.value=formatted;
+    let newCursor=0,count=0;
+    while(newCursor<formatted.length&&count<digitsBeforeCursor){
+      if(/\d/.test(formatted[newCursor]))count++;
+      newCursor++;
+    }
+    this.setSelectionRange(newCursor,newCursor);
+    calculate();
+  });
+
+  function setupGoldInput(id){
+    const input=document.getElementById(id);
+    input.addEventListener('input',function(){
+      let value=this.value;
+      if(value===''){calculate();return;}
+      if(!/^\d*\.?\d*$/.test(value)){
+        value=value.replace(/[^\d.]/g,'');
+        const dot=value.indexOf('.');
+        if(dot!==-1)value=value.slice(0,dot+1)+value.slice(dot+1).replace(/\./g,'');
+      }
+      const parts=value.split('.');
+      if(parts[1])value=parts[0]+'.'+parts[1].slice(0,2);
+      if(Number(value)>9.99)value='9.99';
+      this.value=value;
+      calculate();
+    });
+  }
+  setupGoldInput('mGold');
+  setupGoldInput('dGold');
+  calculate();
+}
+
 function show(app){
   nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.app===app));
-  if(app==='basic') basic();
-  if(app==='scientific') scientific();
-  if(app==='percentage') percentage();
-  if(app==='age') age();
-  if(app==='converter') converter();
+  if(app==='stone'){stone();return;}
+  const item=calculators[app];
+  preview.innerHTML=`
+    <div class="panel-head">
+      <div><h2>${item.title}</h2><p>${item.description}</p></div>
+    </div>
+    <div class="empty"><p>${item.note}</p></div>`;
 }
-function basic(){
- preview.innerHTML=`<div class="panel-head"><div><h2>Basic Calculator</h2><p>Everyday addition, subtraction, multiplication and division.</p></div></div>
- <div class="display" id="display" aria-label="Calculator display">0</div>
- <div class="keys">
- ${['7','8','9','÷','4','5','6','×','1','2','3','−','0','.','C','+','⌫','(',')','='].map(k=>`<button class="key ${['÷','×','−','+'].includes(k)?'op':''} ${k==='='?'equal':''}" data-key="${k}">${k}</button>`).join('')}
- </div>`;
- let expr='';
- const disp=document.getElementById('display');
- preview.querySelectorAll('[data-key]').forEach(btn=>btn.addEventListener('click',()=>{
-   const k=btn.dataset.key;
-   if(k==='C'){expr='';disp.textContent='0';return}
-   if(k==='⌫'){expr=expr.slice(0,-1);disp.textContent=expr||'0';return}
-   if(k==='='){
-     try{
-       if(!expr.trim()||!/^[0-9+\-*/().\s]+$/.test(expr)) throw Error();
-       const result=Function('"use strict";return ('+expr+')')();
-       if(!Number.isFinite(result)) throw Error();
-       expr=String(Number(result.toPrecision(12)));disp.textContent=expr;
-     }catch(e){disp.textContent='Invalid expression';expr=''}
-     return;
-   }
-   const val=({'÷':'/','×':'*','−':'-'}[k]||k);expr+=val;disp.textContent=expr;
- }));
-}
-function scientific(){
- preview.innerHTML=`<div class="panel-head"><div><h2>Scientific Calculator</h2><p>Enter an expression using Math functions, or use the quick functions below.</p></div></div>
- ${field('Number','sciNum')}
- <div class="keys" style="margin-top:14px">${[['sin','sin'],['cos','cos'],['tan','tan'],['√','sqrt'],['x²','square'],['ln','log'],['log₁₀','log10'],['π','pi']].map(([t,v])=>`<button class="key op" data-fn="${v}">${t}</button>`).join('')}</div>
- <div class="result" id="sciResult">Result will appear here.</div>`;
- const funcs={sin:Math.sin,cos:Math.cos,tan:Math.tan,sqrt:Math.sqrt,square:x=>x*x,log:Math.log,log10:Math.log10,pi:()=>Math.PI};
- preview.querySelectorAll('[data-fn]').forEach(b=>b.onclick=()=>{const x=Number(document.getElementById('sciNum').value);if(b.dataset.fn!=='pi'&&!document.getElementById('sciNum').value){document.getElementById('sciResult').textContent='Please enter a number.';return}const r=funcs[b.dataset.fn](x);document.getElementById('sciResult').textContent=Number.isFinite(r)?`Result: ${Number(r.toPrecision(12))}`:'Result is not a real finite number.'});
-}
-function percentage(){
- preview.innerHTML=`<div class="panel-head"><div><h2>Percentage Calculator</h2><p>Find a percentage of a number.</p></div></div>
- <div class="form-grid">${field('Percentage (%)','pct')}${field('Number','pctNum')}</div>
- <button class="action" id="pctGo">Calculate</button><div class="result" id="pctResult">Your answer will appear here.</div>`;
- document.getElementById('pctGo').onclick=()=>{let p=Number(document.getElementById('pct').value),n=Number(document.getElementById('pctNum').value);if(!document.getElementById('pct').value||!document.getElementById('pctNum').value){document.getElementById('pctResult').textContent='Please fill in both fields.';return}document.getElementById('pctResult').textContent=`${p}% of ${n} = ${p/100*n}`};
-}
-function age(){
- preview.innerHTML=`<div class="panel-head"><div><h2>Age Calculator</h2><p>Calculate your age from your date of birth.</p></div></div>
- ${field('Date of birth','dob','date','')}
- <button class="action" id="ageGo">Calculate age</button><div class="result" id="ageResult">Your age will appear here.</div>`;
- document.getElementById('ageGo').onclick=()=>{const v=document.getElementById('dob').value,out=document.getElementById('ageResult');if(!v){out.textContent='Please select your date of birth.';return}const d=new Date(v+'T00:00:00'),today=new Date();if(d>today){out.textContent='Date of birth cannot be in the future.';return}let y=today.getFullYear()-d.getFullYear(),m=today.getMonth()-d.getMonth(),days=today.getDate()-d.getDate();if(days<0){m--;days+=new Date(today.getFullYear(),today.getMonth(),0).getDate()}if(m<0){y--;m+=12}out.textContent=`${y} years, ${m} months, ${days} days`};
-}
-function converter(){
- preview.innerHTML=`<div class="panel-head"><div><h2>Unit Converter</h2><p>Convert common length, weight and temperature units.</p></div></div>
- <div class="form-grid">${field('Value','convVal')}
- <div class="field"><label for="convType">Conversion</label><select id="convType"><option value="km-mi">Kilometers → Miles</option><option value="mi-km">Miles → Kilometers</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="cm-in">Centimeters → Inches</option><option value="in-cm">Inches → Centimeters</option><option value="c-f">Celsius → Fahrenheit</option><option value="f-c">Fahrenheit → Celsius</option></select></div></div>
- <button class="action" id="convGo">Convert</button><div class="result" id="convResult">Your conversion will appear here.</div>`;
- document.getElementById('convGo').onclick=()=>{const raw=document.getElementById('convVal').value,out=document.getElementById('convResult');if(raw===''){out.textContent='Please enter a value.';return}const v=Number(raw),type=document.getElementById('convType').value;const fn={'km-mi':x=>x*.621371,'mi-km':x=>x/ .621371,'kg-lb':x=>x*2.2046226218,'lb-kg':x=>x/2.2046226218,'cm-in':x=>x/2.54,'in-cm':x=>x*2.54,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[type];out.textContent=`Result: ${Number(fn(v).toPrecision(10))}`};
-}
-nav.addEventListener('click',e=>{const b=e.target.closest('button[data-app]');if(b)show(b.dataset.app)});
-show('basic');
+
+nav.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-app]');
+  if(b) show(b.dataset.app);
+});
+show('stone');
 </script>
 </body>
 </html>
