@@ -3,200 +3,808 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
-<title>MVP NAMBAWAN</title>
+<meta name="theme-color" content="#0b1120">
+<title>MVP NAMBAWAN — MIR4 Crafting & Salary Suite</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f9fafb;background:#111827}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#111827;color:#f9fafb}
-.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
-.sidebar{background:#111827;color:#f9fafb;padding:24px 15px;display:flex;flex-direction:column;gap:18px}
-.brand{font-size:20px;font-weight:800;letter-spacing:.08em;padding:3px 10px 12px}
-.nav{display:grid;gap:8px}.nav button{border:0;background:transparent;color:#cbd5e1;text-align:left;padding:13px 14px;border-radius:10px;font-size:14px;cursor:pointer}
-.nav button:hover,.nav button.active{background:#263449;color:white}.nav button.active{box-shadow:inset 3px 0 #60a5fa}
-.side-note{margin-top:auto;color:#94a3b8;font-size:12px;line-height:1.5;padding:10px}
-main{padding:34px;min-width:0;background:#111827;color:#f9fafb}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:24px}
-h1{font-size:25px;margin:0;color:#f9fafb}.sub{color:#9ca3af;font-size:14px;margin-top:6px}
-.pill{background:#1e3a8a;color:#bfdbfe;border-radius:999px;padding:7px 11px;font-size:12px;font-weight:700}
-.panel{max-width:900px;margin:auto;background:#1f2937;border:1px solid #374151;border-radius:18px;box-shadow:0 10px 35px #00000033;padding:clamp(18px,4vw,34px);color:#f9fafb}
-.panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:24px}
-.panel h2{font-size:21px;margin:0;color:#f9fafb}.panel p{color:#9ca3af;font-size:14px;margin:6px 0 0}
-.display{width:100%;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:12px;padding:17px;text-align:right;font-size:30px;font-weight:650;min-height:70px;overflow-wrap:anywhere;margin-bottom:14px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
-.key{border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px;padding:15px 8px;font-size:17px;font-weight:600;cursor:pointer;color:#1e293b}
-.key:hover{background:#eaf2ff}.key.op{background:#eff6ff;color:#1d4ed8}.key.equal{background:#2563eb;color:white;border-color:#2563eb}.key.wide{grid-column:span 2}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.field{display:grid;gap:7px}.field label{font-size:13px;color:#475569;font-weight:650}
-input,select{width:100%;padding:12px 13px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white;color:#172033}
-.result{margin-top:18px;padding:17px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:11px;color:#1e3a8a;font-size:18px;font-weight:700;overflow-wrap:anywhere}
-.action{border:0;background:#2563eb;color:white;border-radius:9px;padding:12px 17px;font-weight:700;cursor:pointer;margin-top:17px}.action:hover{background:#1d4ed8}
-.empty{color:#d1d5db;text-align:center;padding:25px}
-footer{text-align:center;color:#9ca3af;font-size:12px;margin-top:24px}
-@media(max-width:700px){.app{grid-template-columns:1fr}.sidebar{padding:14px;gap:10px}.brand{padding:3px 5px}.nav{display:flex;overflow-x:auto;padding-bottom:4px}.nav button{white-space:nowrap;padding:10px 12px}.side-note{display:none}main{padding:20px 13px}.topline{align-items:flex-start}.form-grid{grid-template-columns:1fr}.panel{padding:18px}.key{padding:13px 5px}}
+  :root {
+    color-scheme: dark;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  }
+  body {
+    background-color: #0b1120;
+    color: #f8fafc;
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  /* Subtle gaming grid background */
+  .bg-grid {
+    background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  ::-webkit-scrollbar-thumb:hover { background: #475569; }
 
-/* Stone Salary Calculator */
-.stone-tool{background:#111827;color:white;font-family:Arial,sans-serif;padding:10px;border-radius:12px}
-.stone-tool h2{margin:0 0 18px;font-size:24px;color:white}
-.stone-tool p{color:#d1d5db;margin:14px 0}
-.stone-tool .card{background:#1f2937;padding:18px;border-radius:14px;margin:12px 0;min-width:0}
-.stone-tool .amount-card{max-width:453px}
-.stone-tool .results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stone-tool .results .card{margin:0;padding:18px}
-.stone-tool h3{font-size:18px;margin:18px 0;color:white}
-.stone-tool label{font-size:14px;display:block;color:#fff}
-.stone-tool input{width:100%;padding:15px;border-radius:9px;border:0;font-size:18px;margin-top:8px;background:white;color:#111827;outline:none}
-.stone-tool input:focus{box-shadow:0 0 0 2px #60a5fa}
-.stone-tool .result{color:#4ade80;font-size:26px;font-weight:bold;margin:16px 0}
-.stone-tool .gold{color:#facc15;font-size:24px;font-weight:bold;margin-top:16px}
-.stone-tool hr{border:0;border-top:2px solid #d1d5db;margin:16px 0 10px}
-@media(max-width:650px){.stone-tool .results{grid-template-columns:1fr}.stone-tool .amount-card{max-width:100%}}
-\n</style>
+  /* Grade glow accents */
+  .glow-rare { box-shadow: 0 0 12px rgba(56, 189, 248, 0.15); }
+  .glow-epic { box-shadow: 0 0 12px rgba(244, 63, 94, 0.15); }
+  .glow-legend { box-shadow: 0 0 14px rgba(234, 179, 8, 0.18); }
+
+  /* Tab transitions */
+  .tab-btn {
+    position: relative;
+    transition: all 0.18s ease;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.25), rgba(14, 165, 233, 0.15));
+    border-color: rgba(56, 189, 248, 0.5);
+    color: #ffffff;
+  }
+  .tab-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 12%;
+    right: 12%;
+    height: 2px;
+    background: #38bdf8;
+    border-radius: 999px;
+  }
+  input:focus {
+    outline: none;
+    border-color: #38bdf8;
+    box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+  }
+</style>
 </head>
-<body>
-<div class="app">
-  <aside class="sidebar">
-    <div class="brand">MVP Nambawan!</div>
-    <nav class="nav" id="nav" aria-label="Calculator apps">
-      <button class="active" data-app="stone">1&nbsp; Stone Salary Calculator</button>
-      <button data-app="dragon">2&nbsp; Legend Dragon Crafting</button>
-      <button data-app="constitution">3&nbsp; Legend Constitution Crafting</button>
-    </nav>
-  </aside>
-  <main>
-    <div class="topline">
+<body class="bg-grid flex flex-col min-h-screen">
+
+  <!-- Top Compact Navigation Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 px-3 sm:px-5 py-2.5">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm text-white shadow-md shadow-sky-500/20">
+          M4
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-wider text-white leading-none">MVP NAMBAWAN!</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">MIR4 Economy & Crafting Suite</div>
+        </div>
+      </div>
+
+      <!-- Horizontal Tab Pills -->
+      <nav id="nav" class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0" aria-label="Calculator tabs">
+        <button data-app="stone" class="tab-btn active flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[11px] font-bold">1</span>
+          Stone Salary
+        </button>
+        <button data-app="dragon" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold">2</span>
+          Legend Dragon Crafting
+      </nav>
     </div>
-    <section class="panel" id="preview" aria-live="polite"></section>
-  </main>
-</div>
+  </header>
+
+  <!-- Main Dense Workspace -->
+  <main id="preview" class="flex-1 w-full max-w-[1440px] mx-auto p-3 sm:p-4 flex flex-col gap-3" aria-live="polite"></main>
+
 <script>
-const preview=document.getElementById('preview');
-const nav=document.getElementById('nav');
+const preview = document.getElementById('preview');
+const nav = document.getElementById('nav');
 
-const calculators = {
-  dragon: {
-    title: 'Legend Dragon Crafting',
-    description: 'Calculate materials and costs for Legend Dragon crafting.',
-    note: 'Add the Legend Dragon crafting code to this tab when ready.'
-  },
-  constitution: {
-    title: 'Legend Constitution Crafting',
-    description: 'Calculate materials and costs for Legend Constitution crafting.',
-    note: 'Add the Legend Constitution crafting code to this tab when ready.'
-  }
-};
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
-function stone(){
-  preview.innerHTML=`
-    <div class="stone-tool">
-      <h2>Stone Salary Calculator</h2>
-      <p>Enter your available Darksteel amount.</p>
-      <div class="card amount-card">
-        <label for="stoneAmount">Available Darksteel</label>
-        <input type="text" id="stoneAmount" inputmode="numeric" autocomplete="off" placeholder="Enter amount">
-      </div>
-      <div class="results">
-        <div class="card">
-          <h3>Mystic Stone</h3>
-          <p>2,000 Darksteel / piece</p>
-          <p>160 Clan Coins / piece</p>
-          <div class="result" id="mPieces">0 pieces</div>
-          <p>Clan Coins required: <b id="mCoins">0</b></p>
-          <hr>
-          <label for="mGold">Gold Value per Piece (Optional)</label>
-          <input type="text" inputmode="decimal" autocomplete="off" id="mGold" placeholder="0.00">
-          <p>Total Gold Value:</p>
-          <div class="gold" id="mTotalGold">0.00</div>
-        </div>
-        <div class="card">
-          <h3>Darkened Stone</h3>
-          <p>4,500 Darksteel / piece</p>
-          <p>375 Clan Coins / piece</p>
-          <div class="result" id="dPieces">0 pieces</div>
-          <p>Clan Coins required: <b id="dCoins">0</b></p>
-          <hr>
-          <label for="dGold">Gold Value per Piece (Optional)</label>
-          <input type="text" inputmode="decimal" autocomplete="off" id="dGold" placeholder="0.00">
-          <p>Total Gold Value:</p>
-          <div class="gold" id="dTotalGold">0.00</div>
-        </div>
-      </div>
-    </div>`;
+/**
+ * Helper to preserve cursor position when live-formatting comma-separated integers
+ */
+function attachCommaFormatter(inputEl, onUpdate) {
+  inputEl.addEventListener('input', function () {
+    const cursor = this.selectionStart;
+    const oldVal = this.value;
+    const digitsBefore = oldVal.slice(0, cursor).replace(/\D/g, '').length;
+    const digits = oldVal.replace(/\D/g, '');
+    const formatted = digits ? Number(digits).toLocaleString('en-US') : '';
+    this.value = formatted;
 
-  const amountInput = document.getElementById('stoneAmount');
-  function fmt(n){return n.toLocaleString('en-US');}
-  function getAmount(){return Number(amountInput.value.replace(/,/g,''))||0;}
-  function getGold(id){
-    const value=Number(document.getElementById(id).value);
-    return Number.isFinite(value)?Math.min(9.99,Math.max(0,value)):0;
-  }
-  function calculate(){
-    const amount=Math.max(0,Math.floor(getAmount()));
-    const mysticPieces=Math.floor(amount/2000);
-    const darkenedPieces=Math.floor(amount/4500);
-    const mysticGold=getGold('mGold');
-    const darkenedGold=getGold('dGold');
-
-    document.getElementById('mPieces').textContent=fmt(mysticPieces)+' pieces';
-    document.getElementById('mCoins').textContent=fmt(mysticPieces*160);
-    document.getElementById('dPieces').textContent=fmt(darkenedPieces)+' pieces';
-    document.getElementById('dCoins').textContent=fmt(darkenedPieces*375);
-    document.getElementById('mTotalGold').textContent=(mysticPieces*mysticGold).toFixed(2);
-    document.getElementById('dTotalGold').textContent=(darkenedPieces*darkenedGold).toFixed(2);
-  }
-
-  amountInput.addEventListener('input',function(){
-    const cursor=this.selectionStart;
-    const oldValue=this.value;
-    const digitsBeforeCursor=oldValue.slice(0,cursor).replace(/\D/g,'').length;
-    const digits=oldValue.replace(/\D/g,'');
-    const formatted=digits?Number(digits).toLocaleString('en-US'):'';
-    this.value=formatted;
-    let newCursor=0,count=0;
-    while(newCursor<formatted.length&&count<digitsBeforeCursor){
-      if(/\d/.test(formatted[newCursor]))count++;
+    let newCursor = 0;
+    let count = 0;
+    while (newCursor < formatted.length && count < digitsBefore) {
+      if (/\d/.test(formatted[newCursor])) count++;
       newCursor++;
     }
-    this.setSelectionRange(newCursor,newCursor);
-    calculate();
+    this.setSelectionRange(newCursor, newCursor);
+    if (onUpdate) onUpdate();
+  });
+}
+
+/* ============================================================================
+   TAB 1: STONE SALARY CALCULATOR
+   ============================================================================ */
+function renderStone() {
+  preview.innerHTML = `
+    <!-- Top Compact Input & Presets Strip -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-lg">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white">Stone Salary & Clan Coin Converter</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-500/15 text-sky-400 border border-sky-500/30">Clan Shop Exchange</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Convert Darksteel into Mystic or Darkened Stones and compare market Gold returns.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-56">
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[11px] font-bold uppercase tracking-wider text-sky-400">DS</span>
+            <input type="text" id="stoneAmount" inputmode="numeric" autocomplete="off" placeholder="Enter Darksteel..."
+              class="w-full pl-9 pr-3 py-2 bg-slate-950 border border-slate-700 rounded-lg text-sm font-bold text-white placeholder-slate-500">
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-ds="100000" class="ds-preset px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+100K</button>
+            <button type="button" data-ds="500000" class="ds-preset px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+500K</button>
+            <button type="button" data-ds="1000000" class="ds-preset px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+1M</button>
+            <button type="button" data-ds="5000000" class="ds-preset px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">+5M</button>
+            <button type="button" id="stoneClear" class="px-2.5 py-2 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/50 text-xs font-semibold text-rose-300 cursor-pointer">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Comparison Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <!-- Mystic Stone Card -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+                <h2 class="text-base font-bold text-white">Mystic Stone</h2>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Standard tier • Lower coin cost per piece</p>
+            </div>
+            <div class="text-right text-[11px] text-slate-300 bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
+              <div><span class="text-sky-400 font-bold">2,000</span> DS / pc</div>
+              <div><span class="text-amber-400 font-bold">160</span> Clan Coins / pc</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-3">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Craftable Output</div>
+              <div class="text-2xl font-extrabold text-emerald-400 mt-1" id="mPieces">0 pcs</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="mLeftover">0 DS leftover</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-3">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Clan Coins Needed</div>
+              <div class="text-2xl font-extrabold text-sky-300 mt-1" id="mCoins">0</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">0.080 coins / DS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <label for="mGold" class="block text-xs font-semibold text-slate-300">Market Gold / Piece</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="mGold" placeholder="0.00"
+              class="mt-1 w-full sm:w-36 px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-amber-300 placeholder-slate-600">
+          </div>
+          <div class="sm:text-right">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Estimated Gross Gold</div>
+            <div class="text-2xl font-extrabold text-amber-400" id="mTotalGold">0.00</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Darkened Stone Card -->
+      <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                <h2 class="text-base font-bold text-white">Darkened Stone</h2>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">High tier • Faster Darksteel liquidation</p>
+            </div>
+            <div class="text-right text-[11px] text-slate-300 bg-slate-950/80 px-2.5 py-1.5 rounded-lg border border-slate-800">
+              <div><span class="text-rose-400 font-bold">4,500</span> DS / pc</div>
+              <div><span class="text-amber-400 font-bold">375</span> Clan Coins / pc</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-3">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Craftable Output</div>
+              <div class="text-2xl font-extrabold text-emerald-400 mt-1" id="dPieces">0 pcs</div>
+              <div class="text-[11px] text-slate-500 mt-0.5" id="dLeftover">0 DS leftover</div>
+            </div>
+            <div class="bg-slate-950/80 border border-slate-800/90 rounded-lg p-3">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Clan Coins Needed</div>
+              <div class="text-2xl font-extrabold text-rose-300 mt-1" id="dCoins">0</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">0.0833 coins / DS</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <label for="dGold" class="block text-xs font-semibold text-slate-300">Market Gold / Piece</label>
+            <input type="text" inputmode="decimal" autocomplete="off" id="dGold" placeholder="0.00"
+              class="mt-1 w-full sm:w-36 px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-amber-300 placeholder-slate-600">
+          </div>
+          <div class="sm:text-right">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Estimated Gross Gold</div>
+            <div class="text-2xl font-extrabold text-amber-400" id="dTotalGold">0.00</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Smart Salary Recommendation Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/60 border border-slate-800 rounded-xl p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-2.5">
+        <span class="px-2 py-1 rounded-md bg-amber-500/20 text-amber-300 text-xs font-extrabold uppercase tracking-wider shrink-0">Salary Tip</span>
+        <p class="text-xs sm:text-sm text-slate-200 leading-relaxed" id="stoneAdvice">
+          Enter your Darksteel and current server Gold prices per stone to automatically identify which option gives better Gold per Darksteel and saves Clan Coins.
+        </p>
+      </div>
+      <div class="text-xs text-slate-400 shrink-0 bg-slate-950/70 px-3 py-1.5 rounded-lg border border-slate-800">
+        Ratio: <strong class="text-white">1 Darkened = 2.25 Mystic</strong> DS
+      </div>
+    </div>
+  `;
+
+  const amountInput = document.getElementById('stoneAmount');
+  const getAmount = () => Number(amountInput.value.replace(/,/g, '')) || 0;
+  const getGold = (id) => {
+    const val = Number(document.getElementById(id).value);
+    return Number.isFinite(val) ? Math.min(999.99, Math.max(0, val)) : 0;
+  };
+
+  function calculateStone() {
+    const ds = Math.max(0, Math.floor(getAmount()));
+    const mPieces = Math.floor(ds / 2000);
+    const dPieces = Math.floor(ds / 4500);
+    const mGold = getGold('mGold');
+    const dGold = getGold('dGold');
+    const mTotal = mPieces * mGold;
+    const dTotal = dPieces * dGold;
+
+    document.getElementById('mPieces').textContent = `${fmt(mPieces)} pcs`;
+    document.getElementById('mLeftover').textContent = `${fmt(ds % 2000)} DS leftover`;
+    document.getElementById('mCoins').textContent = fmt(mPieces * 160);
+    document.getElementById('mTotalGold').textContent = mTotal.toFixed(2);
+
+    document.getElementById('dPieces').textContent = `${fmt(dPieces)} pcs`;
+    document.getElementById('dLeftover').textContent = `${fmt(ds % 4500)} DS leftover`;
+    document.getElementById('dCoins').textContent = fmt(dPieces * 375);
+    document.getElementById('dTotalGold').textContent = dTotal.toFixed(2);
+
+    const adviceEl = document.getElementById('stoneAdvice');
+    if (ds === 0) {
+      adviceEl.innerHTML = `Use the quick presets (<strong class="text-sky-400">+100K</strong> to <strong class="text-sky-400">+5M</strong>) or type your Darksteel balance to compare Mystic vs. Darkened Stone returns.`;
+    } else if (mGold === 0 && dGold === 0) {
+      adviceEl.innerHTML = `With <strong class="text-white">${fmt(ds)} DS</strong>, Mystic yields <strong class="text-emerald-400">${fmt(mPieces)} pcs</strong> (saves <strong class="text-sky-300">${fmt(Math.max(0, dPieces * 375 - mPieces * 160))}</strong> Clan Coins vs Darkened). Enter Gold prices to compare profit.`;
+    } else if (mTotal > dTotal) {
+      const diff = (mTotal - dTotal).toFixed(2);
+      adviceEl.innerHTML = `<strong class="text-sky-400">Mystic Stone wins!</strong> Yields <strong class="text-amber-400">+${diff} more Gold</strong> (${mTotal.toFixed(2)} vs ${dTotal.toFixed(2)}) and uses 4% fewer Clan Coins per Darksteel.`;
+    } else if (dTotal > mTotal) {
+      const diff = (dTotal - mTotal).toFixed(2);
+      adviceEl.innerHTML = `<strong class="text-rose-400">Darkened Stone wins!</strong> Yields <strong class="text-amber-400">+${diff} more Gold</strong> (${dTotal.toFixed(2)} vs ${mTotal.toFixed(2)}) with fewer market listing slots needed.`;
+    } else {
+      adviceEl.innerHTML = `Both stones yield identical gross Gold (<strong class="text-amber-400">${mTotal.toFixed(2)}</strong>). Choose <strong class="text-sky-400">Mystic Stone</strong> to save Clan Coins.`;
+    }
+  }
+
+  attachCommaFormatter(amountInput, calculateStone);
+
+  preview.querySelectorAll('.ds-preset').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const addVal = Number(btn.dataset.ds);
+      const nextVal = getAmount() + addVal;
+      amountInput.value = fmt(nextVal);
+      calculateStone();
+    });
   });
 
-  function setupGoldInput(id){
-    const input=document.getElementById(id);
-    input.addEventListener('input',function(){
-      let value=this.value;
-      if(value===''){calculate();return;}
-      if(!/^\d*\.?\d*$/.test(value)){
-        value=value.replace(/[^\d.]/g,'');
-        const dot=value.indexOf('.');
-        if(dot!==-1)value=value.slice(0,dot+1)+value.slice(dot+1).replace(/\./g,'');
-      }
-      const parts=value.split('.');
-      if(parts[1])value=parts[0]+'.'+parts[1].slice(0,2);
-      if(Number(value)>9.99)value='9.99';
-      this.value=value;
-      calculate();
+  document.getElementById('stoneClear').addEventListener('click', () => {
+    amountInput.value = '';
+    document.getElementById('mGold').value = '';
+    document.getElementById('dGold').value = '';
+    calculateStone();
+  });
+
+  ['mGold', 'dGold'].forEach((id) => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', function () {
+      let val = this.value.replace(/[^\d.]/g, '');
+      const dot = val.indexOf('.');
+      if (dot !== -1) val = val.slice(0, dot + 1) + val.slice(dot + 1).replace(/\./g, '');
+      const parts = val.split('.');
+      if (parts[1]) val = parts[0] + '.' + parts[1].slice(0, 2);
+      this.value = val;
+      calculateStone();
     });
-  }
-  setupGoldInput('mGold');
-  setupGoldInput('dGold');
-  calculate();
+  });
+
+  calculateStone();
 }
 
-function show(app){
-  nav.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.app===app));
-  if(app==='stone'){stone();return;}
-  const item=calculators[app];
-  preview.innerHTML=`
-    <div class="panel-head">
-      <div><h2>${item.title}</h2><p>${item.description}</p></div>
+/* ============================================================================
+   TAB 2: LEGEND DRAGON CRAFTING (LEGEND MATERIAL CALCULATOR)
+   - Target per Legend Equipment: 300 Legend Steel/Platinum, 100 Legend Orb/Quintessence/Fragment, 100 Legend Moon/Bauble/Anima
+   - 10-to-1 Combine Chain: 10 Rare -> 1 Epic, 10 Epic -> 1 Legend
+   - Combine Fees:
+       Rare:   2 Powder,   1,000 Darksteel,   2,000 Copper
+       Epic:  25 Powder,   5,000 Darksteel,  20,000 Copper
+       Legend: 125 Powder, 25,000 Darksteel, 100,000 Copper
+   - Base Totals (1 Equipment, 0 owned): 287,500 Powder | 87,500,000 Darksteel | 250,000,000 Copper
+   ============================================================================ */
+function renderDragon() {
+  preview.innerHTML = `
+    <!-- Top Compact Header & Readiness Progress Strip -->
+    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-base sm:text-lg font-bold text-white">Legend Material Calculator</h1>
+          <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Legend Dragon Gear</span>
+        </div>
+        <p class="text-xs text-slate-400 mt-0.5">Enter your owned Rare, Epic, and Legendary materials to compute remaining crafts & combine fees.</p>
+      </div>
+
+      <div class="flex items-center gap-2.5 min-w-[240px] lg:min-w-[280px] bg-slate-950/70 border border-slate-800/90 px-3 py-2 rounded-lg">
+        <span class="text-xs font-semibold text-slate-300 whitespace-nowrap">Readiness:</span>
+        <div class="flex-1 h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div id="dProgressBar" class="h-full bg-gradient-to-r from-sky-500 via-amber-400 to-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+        <span id="dProgressText" class="text-xs font-extrabold text-emerald-400 w-11 text-right">0.0%</span>
+      </div>
     </div>
-    <div class="empty"><p>${item.note}</p></div>`;
+
+    <!-- Main 2-Column Compact Workspace -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-3 items-stretch">
+      <!-- Left Card: What do you already have? (5 cols on XL) -->
+      <section class="xl:col-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">What do you already have?</h2>
+              <p class="text-[11px] text-slate-400">Input owned Rare, Epic & Legendary stocks</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="dSample" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 cursor-pointer">Sample</button>
+              <button type="button" id="dReset" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-800 text-xs font-semibold text-slate-200 hover:text-rose-300 cursor-pointer">↺ Reset</button>
+            </div>
+          </div>
+
+          <!-- Compact Inventory Matrix -->
+          <div class="mt-3 space-y-2.5">
+            <!-- Grade Column Headers -->
+            <div class="grid grid-cols-12 gap-2 px-1 text-[11px] font-bold uppercase tracking-wider">
+              <div class="col-span-4 text-slate-400">Material</div>
+              <div class="col-span-8 grid grid-cols-3 gap-2 text-center">
+                <div class="flex items-center justify-center gap-1.5 text-sky-400"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Rare</div>
+                <div class="flex items-center justify-center gap-1.5 text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Epic</div>
+                <div class="flex items-center justify-center gap-1.5 text-amber-400"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Legend</div>
+              </div>
+            </div>
+
+            <!-- Row 0: Steel / Platinum -->
+            <div class="grid grid-cols-12 gap-2 items-center bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
+              <div class="col-span-4 pr-1">
+                <div class="text-xs font-bold text-white leading-snug">Steel / Platinum</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Target: <span class="text-amber-300 font-semibold">300</span> Leg</div>
+              </div>
+              <div class="col-span-8 grid grid-cols-3 gap-2">
+                <input type="text" data-mat="0" data-grade="0" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Steel Rare"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-sky-500/30 rounded-lg text-xs sm:text-sm font-bold text-sky-200 placeholder-slate-600">
+                <input type="text" data-mat="0" data-grade="1" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Platinum Epic"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-rose-500/30 rounded-lg text-xs sm:text-sm font-bold text-rose-200 placeholder-slate-600">
+                <input type="text" data-mat="0" data-grade="2" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Platinum Legend"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-amber-500/30 rounded-lg text-xs sm:text-sm font-bold text-amber-200 placeholder-slate-600">
+              </div>
+            </div>
+
+            <!-- Row 1: Evil Minded Orb / Quintessence / Illuminating Fragment -->
+            <div class="grid grid-cols-12 gap-2 items-center bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
+              <div class="col-span-4 pr-1">
+                <div class="text-xs font-bold text-white leading-snug">Evil Minded Orb / Quintessence / Illuminating Fragment</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Target: <span class="text-amber-300 font-semibold">100</span> Leg</div>
+              </div>
+              <div class="col-span-8 grid grid-cols-3 gap-2">
+                <input type="text" data-mat="1" data-grade="0" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Evil Minded Orb Rare"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-sky-500/30 rounded-lg text-xs sm:text-sm font-bold text-sky-200 placeholder-slate-600">
+                <input type="text" data-mat="1" data-grade="1" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Quintessence Epic"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-rose-500/30 rounded-lg text-xs sm:text-sm font-bold text-rose-200 placeholder-slate-600">
+                <input type="text" data-mat="1" data-grade="2" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Illuminating Fragment Legend"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-amber-500/30 rounded-lg text-xs sm:text-sm font-bold text-amber-200 placeholder-slate-600">
+              </div>
+            </div>
+
+            <!-- Row 2: Moon Shadow Stone / Exorcism Bauble / Anima Stone -->
+            <div class="grid grid-cols-12 gap-2 items-center bg-slate-950/70 border border-slate-800/90 rounded-lg p-2.5">
+              <div class="col-span-4 pr-1">
+                <div class="text-xs font-bold text-white leading-snug">Moon Shadow Stone / Exorcism Bauble / Anima Stone</div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Target: <span class="text-amber-300 font-semibold">100</span> Leg</div>
+              </div>
+              <div class="col-span-8 grid grid-cols-3 gap-2">
+                <input type="text" data-mat="2" data-grade="0" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Moon Shadow Stone Rare"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-sky-500/30 rounded-lg text-xs sm:text-sm font-bold text-sky-200 placeholder-slate-600">
+                <input type="text" data-mat="2" data-grade="1" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Exorcism Bauble Epic"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-rose-500/30 rounded-lg text-xs sm:text-sm font-bold text-rose-200 placeholder-slate-600">
+                <input type="text" data-mat="2" data-grade="2" placeholder="0" inputmode="numeric" autocomplete="off" aria-label="Anima Stone Legend"
+                  class="d-input w-full text-center py-2 px-1.5 bg-slate-900 border border-amber-500/30 rounded-lg text-xs sm:text-sm font-bold text-amber-200 placeholder-slate-600">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Recipe Reference Pill -->
+        <div class="bg-slate-950/80 border border-slate-800/80 rounded-lg p-2.5 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <span><strong class="text-sky-400">Rare:</strong> 2 Powder • 2k Copper • 1k DS</span>
+          <span><strong class="text-rose-400">Epic:</strong> 10 Rare + 25 Powder • 20k Copper • 5k DS</span>
+          <span><strong class="text-amber-400">Legend:</strong> 10 Epic + 125 Powder • 100k Copper • 25k DS</span>
+        </div>
+      </section>
+
+      <!-- Right Card: What you still need (7 cols on XL) -->
+      <section class="xl:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
+        <div>
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <h2 class="text-base font-bold text-white">What you still need</h2>
+              <p class="text-[11px] text-slate-400">Cascading 10-to-1 grade deficit & combine currency totals</p>
+            </div>
+            <span id="dTotalCraftsBadge" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs font-semibold text-slate-300">
+              55,500 Total Combines
+            </span>
+          </div>
+
+          <!-- Remaining Materials Matrix Table -->
+          <div class="mt-3 overflow-x-auto rounded-lg border border-slate-800">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-950 text-slate-300 border-b border-slate-800">
+                  <th class="py-2.5 px-3 font-bold w-24">Grade</th>
+                  <th class="py-2.5 px-3 font-bold">Steel / Platinum</th>
+                  <th class="py-2.5 px-3 font-bold">Evil Minded Orb / Quintessence / Illuminating Fragment</th>
+                  <th class="py-2.5 px-3 font-bold">Moon Shadow Stone / Exorcism Bauble / Anima Stone</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 bg-slate-950/40">
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-sky-400 whitespace-nowrap">
+                    <span class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1.5"></span>Rare
+                  </td>
+                  <td id="d-need-0-0" class="py-2.5 px-3 font-semibold text-slate-200">×30,000</td>
+                  <td id="d-need-0-1" class="py-2.5 px-3 font-semibold text-slate-200">×10,000</td>
+                  <td id="d-need-0-2" class="py-2.5 px-3 font-semibold text-slate-200">×10,000</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-rose-400 whitespace-nowrap">
+                    <span class="inline-block w-2 h-2 rounded-full bg-rose-500 mr-1.5"></span>Epic
+                  </td>
+                  <td id="d-need-1-0" class="py-2.5 px-3 font-semibold text-slate-200">×3,000</td>
+                  <td id="d-need-1-1" class="py-2.5 px-3 font-semibold text-slate-200">×1,000</td>
+                  <td id="d-need-1-2" class="py-2.5 px-3 font-semibold text-slate-200">×1,000</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-3 font-bold text-amber-400 whitespace-nowrap">
+                    <span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>Legend
+                  </td>
+                  <td id="d-need-2-0" class="py-2.5 px-3 font-semibold text-slate-200">×300</td>
+                  <td id="d-need-2-1" class="py-2.5 px-3 font-semibold text-slate-200">×100</td>
+                  <td id="d-need-2-2" class="py-2.5 px-3 font-semibold text-slate-200">×100</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Total Resources Required KPI Cards -->
+          <div class="mt-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Total Resources Required</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <div class="bg-slate-950/90 border border-sky-500/25 rounded-xl p-3 glow-rare">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-slate-400">Glittering Powder</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">Combine</span>
+                </div>
+                <div id="dPowder" class="text-xl sm:text-2xl font-extrabold text-white mt-1">287,500</div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-rose-500/25 rounded-xl p-3 glow-epic">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-slate-400">Darksteel</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-300 font-bold">Mining</span>
+                </div>
+                <div id="dDarksteel" class="text-xl sm:text-2xl font-extrabold text-white mt-1">87,500,000</div>
+              </div>
+
+              <div class="bg-slate-950/90 border border-amber-500/25 rounded-xl p-3 glow-legend">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-semibold text-slate-400">Copper</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">Fee</span>
+                </div>
+                <div id="dCopper" class="text-xl sm:text-2xl font-extrabold text-amber-300 mt-1">250,000,000</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Farming & Combine Action Plan Suggestion -->
+        <div class="bg-gradient-to-r from-slate-950 via-slate-950 to-sky-950/40 border border-slate-800 rounded-lg p-3 flex items-start gap-2.5">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold uppercase tracking-wider shrink-0 mt-0.5">Action Plan</span>
+          <p id="dActionPlan" class="text-xs text-slate-300 leading-relaxed">
+            Focus on farming Rare Steel first (30,000 needed), as it represents 60% of your total combine volume.
+          </p>
+        </div>
+      </section>
+    </div>
+  `;
+
+  // Base targets for 1 Legend Dragon equipment
+  const LEGEND_TARGETS = [300, 100, 100];
+  const COMBINE_FEES = {
+    rare: { powder: 2, darksteel: 1000, copper: 2000 },
+    epic: { powder: 25, darksteel: 5000, copper: 20000 },
+    legend: { powder: 125, darksteel: 25000, copper: 100000 }
+  };
+
+  function updateCell(id, val) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (val === 0) {
+      el.innerHTML = `<span class="inline-flex items-center gap-1 text-emerald-400 font-bold">✓ Done</span>`;
+    } else {
+      el.textContent = `×${fmt(val)}`;
+      el.className = 'py-2.5 px-3 font-semibold text-slate-200';
+    }
+  }
+
+  function calculateDragon() {
+    const owned = [
+      [0, 0, 0],
+      [0, 0, 0],
+      [0, 0, 0]
+    ];
+
+    preview.querySelectorAll('.d-input').forEach((inp) => {
+      const m = Number(inp.dataset.mat);
+      const g = Number(inp.dataset.grade);
+      const digits = inp.value.replace(/\D/g, '');
+      owned[m][g] = digits ? Math.max(0, Math.floor(Number(digits))) : 0;
+    });
+
+    let totalR = 0, totalE = 0, totalL = 0;
+    let totalRareEquivTarget = 0;
+    let totalRareEquivRemaining = 0;
+    const rareDeficits = [0, 0, 0];
+
+    for (let m = 0; m < 3; m++) {
+      const needL = Math.max(0, LEGEND_TARGETS[m] - owned[m][2]);
+      const needE = Math.max(0, needL * 10 - owned[m][1]);
+      const needR = Math.max(0, needE * 10 - owned[m][0]);
+
+      totalL += needL;
+      totalE += needE;
+      totalR += needR;
+      rareDeficits[m] = needR;
+
+      // Track Rare-equivalent completion percentage (1 Legend = 100 Rare)
+      totalRareEquivTarget += LEGEND_TARGETS[m] * 100;
+      totalRareEquivRemaining += needR;
+
+      updateCell(`d-need-0-${m}`, needR);
+      updateCell(`d-need-1-${m}`, needE);
+      updateCell(`d-need-2-${m}`, needL);
+    }
+
+    const powder =
+      totalR * COMBINE_FEES.rare.powder +
+      totalE * COMBINE_FEES.epic.powder +
+      totalL * COMBINE_FEES.legend.powder;
+
+    const darksteel =
+      totalR * COMBINE_FEES.rare.darksteel +
+      totalE * COMBINE_FEES.epic.darksteel +
+      totalL * COMBINE_FEES.legend.darksteel;
+
+    const copper =
+      totalR * COMBINE_FEES.rare.copper +
+      totalE * COMBINE_FEES.epic.copper +
+      totalL * COMBINE_FEES.legend.copper;
+
+    document.getElementById('dPowder').textContent = fmt(powder);
+    document.getElementById('dDarksteel').textContent = fmt(darksteel);
+    document.getElementById('dCopper').textContent = fmt(copper);
+    document.getElementById('dTotalCraftsBadge').textContent = `${fmt(totalR + totalE + totalL)} Total Combines`;
+
+    // Readiness progress
+    const completed = Math.max(0, totalRareEquivTarget - totalRareEquivRemaining);
+    const pct = totalRareEquivTarget > 0 ? Math.min(100, (completed / totalRareEquivTarget) * 100) : 100;
+    document.getElementById('dProgressBar').style.width = `${pct.toFixed(1)}%`;
+    document.getElementById('dProgressText').textContent = `${pct.toFixed(1)}%`;
+
+    // Action Plan Insight
+    const planEl = document.getElementById('dActionPlan');
+    if (totalR === 0 && totalE === 0 && totalL === 0) {
+      planEl.innerHTML = `<strong class="text-emerald-400">All materials ready!</strong> You have 100% of the Legendary materials required to craft your Legend Dragon gear piece with zero combine fees remaining.`;
+    } else {
+      const matNames = ['Steel / Platinum', 'Orb / Quintessence / Fragment', 'Moon Stone / Bauble / Anima'];
+      const maxDeficit = Math.max(...rareDeficits);
+      const bottleneckIdx = rareDeficits.indexOf(maxDeficit);
+      planEl.innerHTML = `Biggest bottleneck: <strong class="text-amber-300">${matNames[bottleneckIdx]}</strong> (<strong class="text-white">${fmt(maxDeficit)}</strong> Rare needed). Immediate step: batch-combine <strong class="text-sky-400">${fmt(totalR)}</strong> Rare → <strong class="text-rose-400">${fmt(totalE)}</strong> Epic → <strong class="text-amber-400">${fmt(totalL)}</strong> Legend.`;
+    }
+  }
+
+  // Attach input listeners
+  preview.querySelectorAll('.d-input').forEach((inp) => {
+    attachCommaFormatter(inp, calculateDragon);
+  });
+
+  // Sample & Reset buttons
+  document.getElementById('dSample').addEventListener('click', () => {
+    const sampleData = [
+      [4500, 110, 45], // Steel/Plat
+      [1800, 35, 18],  // Orb/Quint/Frag
+      [2100, 40, 22]   // Moon/Bauble/Anima
+    ];
+    preview.querySelectorAll('.d-input').forEach((inp) => {
+      const m = Number(inp.dataset.mat);
+      const g = Number(inp.dataset.grade);
+      inp.value = fmt(sampleData[m][g]);
+    });
+    calculateDragon();
+  });
+
+  document.getElementById('dReset').addEventListener('click', () => {
+    preview.querySelectorAll('.d-input').forEach((inp) => (inp.value = ''));
+    calculateDragon();
+  });
+
+  calculateDragon();
 }
 
-nav.addEventListener('click',e=>{
-  const b=e.target.closest('button[data-app]');
-  if(b) show(b.dataset.app);
+/* ============================================================================
+   TAB 3: LEGEND CONSTITUTION CRAFTING PLANNER
+   ============================================================================ */
+function renderConstitution() {
+  preview.innerHTML = `
+    <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold text-white">Legend Constitution Promotion Planner</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Tier 15 → Tier 16+</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Plan Legendary Herbs, Promoting Pills, and Unihorn Slices needed for high-tier Constitution breakthroughs.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="cTierSelect" class="text-xs font-semibold text-slate-300">Target Tier:</label>
+          <select id="cTierSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-bold text-emerald-300">
+            <option value="1">Tier 15 → 16 (1x Set)</option>
+            <option value="2">Tier 16 → 17 (2x Set)</option>
+            <option value="3">Tier 17 → 18 (3x Set)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <!-- Owned Herbs Input -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Owned Legendary Herbs</div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Legend Flower Oil / Herb Leaf</label>
+            <input type="text" id="cOwnedHerb" placeholder="0" inputmode="numeric" class="c-input w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-white">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Legend Promoting Pill</label>
+            <input type="text" id="cOwnedPill" placeholder="0" inputmode="numeric" class="c-input w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-white">
+          </div>
+          <div>
+            <label class="text-[11px] text-slate-400 block mb-1">Legend Unihorn Slice</label>
+            <input type="text" id="cOwnedHorn" placeholder="0" inputmode="numeric" class="c-input w-full px-3 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-sm font-bold text-white">
+          </div>
+        </div>
+
+        <!-- Required Breakdown -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2.5">Remaining Materials</div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                <span class="text-slate-300">Legend Flower Oil / Leaf</span>
+                <span id="cNeedHerb" class="font-extrabold text-white">50</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5 border-b border-slate-800/80">
+                <span class="text-slate-300">Legend Promoting Pill</span>
+                <span id="cNeedPill" class="font-extrabold text-white">25</span>
+              </div>
+              <div class="flex justify-between items-center py-1.5">
+                <span class="text-slate-300">Legend Unihorn Slice</span>
+                <span id="cNeedHorn" class="font-extrabold text-white">15</span>
+              </div>
+            </div>
+          </div>
+          <div class="mt-3 pt-2.5 border-t border-slate-800 flex justify-between text-xs">
+            <span class="text-slate-400">Epic Herb Equivalent:</span>
+            <span id="cEpicEquiv" class="font-bold text-rose-400">900 Epic</span>
+          </div>
+        </div>
+
+        <!-- Currency & Tip -->
+        <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 flex flex-col justify-between">
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Estimated Breakthrough Cost</div>
+            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Energy Required</div>
+              <div id="cEnergy" class="text-lg font-extrabold text-emerald-400">2,500,000</div>
+            </div>
+            <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[11px] text-slate-400">Copper Required</div>
+              <div id="cCopper" class="text-lg font-extrabold text-amber-300">5,000,000</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-2">Tip: Farm Magic Square 8F/9F Herb Chambers and craft Epic herbs 10:1 into Legendary.</p>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const tierSelect = document.getElementById('cTierSelect');
+  const getVal = (id) => Number(document.getElementById(id).value.replace(/\D/g, '')) || 0;
+
+  function calcConst() {
+    const mult = Number(tierSelect.value) || 1;
+    const reqHerb = 50 * mult;
+    const reqPill = 25 * mult;
+    const reqHorn = 15 * mult;
+
+    const remHerb = Math.max(0, reqHerb - getVal('cOwnedHerb'));
+    const remPill = Math.max(0, reqPill - getVal('cOwnedPill'));
+    const remHorn = Math.max(0, reqHorn - getVal('cOwnedHorn'));
+
+    document.getElementById('cNeedHerb').textContent = remHerb === 0 ? '✓ Done' : fmt(remHerb);
+    document.getElementById('cNeedPill').textContent = remPill === 0 ? '✓ Done' : fmt(remPill);
+    document.getElementById('cNeedHorn').textContent = remHorn === 0 ? '✓ Done' : fmt(remHorn);
+
+    const totalRem = remHerb + remPill + remHorn;
+    document.getElementById('cEpicEquiv').textContent = `${fmt(totalRem * 10)} Epic`;
+    document.getElementById('cEnergy').textContent = fmt(2500000 * mult);
+    document.getElementById('cCopper').textContent = fmt(5000000 * mult);
+  }
+
+  preview.querySelectorAll('.c-input').forEach((inp) => attachCommaFormatter(inp, calcConst));
+  tierSelect.addEventListener('change', calcConst);
+  calcConst();
+}
+
+/* ============================================================================
+   NAVIGATION ROUTER
+   ============================================================================ */
+function showTab(app) {
+  nav.querySelectorAll('button').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.app === app);
+  });
+  if (app === 'stone') return renderStone();
+  if (app === 'dragon') return renderDragon();
+  if (app === 'constitution') return renderConstitution();
+}
+
+nav.addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-app]');
+  if (btn) showTab(btn.dataset.app);
 });
-show('stone');
+
+// Initialize on Tab 1
+showTab('stone');
 </script>
 </body>
 </html>
