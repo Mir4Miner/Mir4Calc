@@ -1450,6 +1450,26 @@ function renderBossTracker() {
     };
   }
 
+  // Void Orb schedules are published in ASIA server time (UTC+8).
+  // Convert those fixed spawn instants into the currently selected server time.
+  const VOID_ORB_SCHEDULES = {
+    orb1: ['03:00', '09:00', '15:00', '21:00'],
+    orb2: ['05:00', '11:00', '17:00', '23:00']
+  };
+
+  function formatVoidOrbSchedule(schedule) {
+    const selectedOffset = REGIONS[state.region].offset;
+    const offsetDifferenceMinutes = (selectedOffset - 8) * 60;
+    return schedule.map((time) => {
+      const [hours, minutes] = time.split(':').map(Number);
+      const converted = ((hours * 60 + minutes + offsetDifferenceMinutes) % 1440 + 1440) % 1440;
+      const convertedHours = Math.floor(converted / 60);
+      const period = convertedHours >= 12 ? 'PM' : 'AM';
+      const hour12 = convertedHours % 12 || 12;
+      return `${pad2(hour12)}:${pad2(converted % 60)} ${period}`;
+    });
+  }
+
   // Weekly Reset countdown (Monday 00:00 Server Time)
   function getWeeklyResetMs(nowMs) {
     const offset = REGIONS[state.region].offset;
@@ -1545,9 +1565,9 @@ function renderBossTracker() {
           <p class="mt-1 text-xs text-slate-400">Fixed daily spawn times. Void Orbs cannot be marked killed or manually reset.</p>
         </div>
         <div class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 min-w-[150px]">
-          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
+          <div id="voidOrbClockLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
           <div id="voidOrbClock" class="mt-1 font-mono text-xl font-extrabold text-sky-300">--:--:--</div>
-          <div class="text-[10px] text-slate-500">UTC+8</div>
+          <div id="voidOrbOffset" class="text-[10px] text-slate-500">UTC+8</div>
         </div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -1558,8 +1578,8 @@ function renderBossTracker() {
           </div>
           <h3 class="mt-3 text-lg font-extrabold text-white">Void Orb 1</h3>
           <p class="mt-1 text-sm text-slate-400">Roaring Flame Island</p>
-          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            ${['03:00', '09:00', '15:00', '21:00'].map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('')}
+          <div id="voidOrb1Schedule" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${formatVoidOrbSchedule(VOID_ORB_SCHEDULES.orb1).map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('')}
           </div>
         </article>
         <article class="rounded-xl border border-violet-500/30 bg-slate-950/70 p-4">
@@ -1569,12 +1589,12 @@ function renderBossTracker() {
           </div>
           <h3 class="mt-3 text-lg font-extrabold text-white">Void Orb 2</h3>
           <p class="mt-1 text-sm text-slate-400">Nine Dragon Palace</p>
-          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
-            ${['05:00', '11:00', '17:00', '23:00'].map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('')}
+          <div id="voidOrb2Schedule" class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${formatVoidOrbSchedule(VOID_ORB_SCHEDULES.orb2).map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('')}
           </div>
         </article>
       </div>
-      <p class="mt-3 text-center text-[10px] text-slate-500">Schedule remains visible continuously · ASIA server time (UTC+8)</p>
+      <p class="mt-3 text-center text-[10px] text-slate-500">Schedule remains visible continuously · times follow the selected server region</p>
     </section>
 
     <!-- Upcoming & Recently Spawned Strip -->
@@ -1647,6 +1667,12 @@ function renderBossTracker() {
     </section>
   `;
 
+  function formatClock12(hours, minutes, seconds) {
+    const period = hours >= 12 ? 'PM' : 'AM';
+    const hour12 = hours % 12 || 12;
+    return `${pad2(hour12)}:${pad2(minutes)}:${pad2(seconds)} ${period}`;
+  }
+
   function updateTrackerUI() {
     const nowMs = Date.now();
     const offset = REGIONS[state.region].offset;
@@ -1656,13 +1682,21 @@ function renderBossTracker() {
     // Update Clocks
     const srvClockEl = document.getElementById('bServerClock');
     if (!srvClockEl) return; // Tab switched
-    srvClockEl.textContent = `${pad2(srv.hours)}:${pad2(srv.minutes)}:${pad2(srv.seconds)}`;
+    srvClockEl.textContent = formatClock12(srv.hours, srv.minutes, srv.seconds);
     const orbClock = document.getElementById('voidOrbClock');
     if (orbClock) {
-      const asiaNow = new Date(nowMs + (8 * 60 + new Date(nowMs).getTimezoneOffset()) * 60000);
-      orbClock.textContent = asiaNow.toISOString().slice(11, 19);
+      // Keep the Void Orb clock synchronized with the Boss Spawn server selector.
+      orbClock.textContent = formatClock12(srv.hours, srv.minutes, srv.seconds);
+      const regionInfo = REGIONS[state.region];
+      document.getElementById('voidOrbClockLabel').textContent = `${state.region} Server Time`;
+      document.getElementById('voidOrbOffset').textContent =
+        `UTC${regionInfo.offset >= 0 ? '+' : ''}${regionInfo.offset}`;
+      document.getElementById('voidOrb1Schedule').innerHTML = formatVoidOrbSchedule(VOID_ORB_SCHEDULES.orb1)
+        .map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('');
+      document.getElementById('voidOrb2Schedule').innerHTML = formatVoidOrbSchedule(VOID_ORB_SCHEDULES.orb2)
+        .map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('');
     }
-    document.getElementById('bLocalClock').textContent = `${pad2(localNow.getHours())}:${pad2(localNow.getMinutes())}:${pad2(localNow.getSeconds())}`;
+    document.getElementById('bLocalClock').textContent = formatClock12(localNow.getHours(), localNow.getMinutes(), localNow.getSeconds());
     document.getElementById('bLocalDate').textContent = localNow.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.getElementById('bWeeklyReset').textContent = `Weekly Reset: ${formatDuration(getWeeklyResetMs(nowMs))}`;
 
