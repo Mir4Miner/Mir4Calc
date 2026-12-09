@@ -65,10 +65,22 @@
     border-color: rgba(192, 132, 252, 0.65);
     color: #e9d5ff;
   }
-  input:focus {
+  .boss-filter-btn.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.6);
+    color: #7dd3fc;
+  }
+  input:focus, select:focus {
     outline: none;
     border-color: #38bdf8;
     box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.22);
+  }
+  @keyframes pulseBorder {
+    0%, 100% { border-color: rgba(244, 63, 94, 0.75); box-shadow: 0 0 14px rgba(244, 63, 94, 0.22); }
+    50% { border-color: rgba(251, 191, 36, 0.85); box-shadow: 0 0 18px rgba(251, 191, 36, 0.28); }
+  }
+  .spawning-soon-card {
+    animation: pulseBorder 2s infinite;
   }
 </style>
 </head>
@@ -84,27 +96,31 @@
         </div>
         <div>
           <div class="text-sm sm:text-base font-extrabold tracking-wider text-white leading-none">MVP NAMBAWAN!</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">MIR4 Economy & Crafting Suite</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">MIR4 Economy, Crafting & Boss Suite</div>
         </div>
       </div>
 
       <!-- Horizontal Tab Pills -->
-      <nav id="nav" class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0" aria-label="Calculator tabs">
-        <button data-app="stone" class="tab-btn active flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
-          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[11px] font-bold">1</span>
+      <nav id="nav" class="flex items-center gap-1.5 overflow-x-auto max-w-full pb-0.5 sm:pb-0" aria-label="Calculator and tracker tabs">
+        <button data-app="boss" class="tab-btn active flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[11px] font-bold">1</span>
+          Boss Spawn
+        </button>
+        <button data-app="stone" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-400 text-[11px] font-bold">2</span>
           Stone Salary
         </button>
-        <button data-app="dragon" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
-          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold">2</span>
-          Legend Dragon Crafting
+        <button data-app="promotion" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-bold">3</span>
+          Legend Promotion
         </button>
         <button data-app="constitution" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
-          <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">3</span>
-          Legend Constitution
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[11px] font-bold">4</span>
+          Legend Consti
         </button>
-        <button data-app="promotion" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
-          <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[11px] font-bold">4</span>
-          Legend Promotion
+        <button data-app="dragon" class="tab-btn flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900/80 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-slate-800 whitespace-nowrap cursor-pointer">
+          <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[11px] font-bold">5</span>
+          Legend Dragon
         </button>
       </nav>
     </div>
@@ -116,6 +132,15 @@
 <script>
 const preview = document.getElementById('preview');
 const nav = document.getElementById('nav');
+
+let activeTimerInterval = null;
+
+function clearActiveTimers() {
+  if (activeTimerInterval) {
+    clearInterval(activeTimerInterval);
+    activeTimerInterval = null;
+  }
+}
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
@@ -146,6 +171,7 @@ function attachCommaFormatter(inputEl, onUpdate) {
    TAB 1: STONE SALARY CALCULATOR
    ============================================================================ */
 function renderStone() {
+  clearActiveTimers();
   preview.innerHTML = `
     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-lg">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -355,11 +381,12 @@ function renderStone() {
    TAB 2: LEGEND DRAGON CRAFTING (LEGEND MATERIAL CALCULATOR)
    ============================================================================ */
 function renderDragon() {
+  clearActiveTimers();
   preview.innerHTML = `
     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-3">
       <div>
         <div class="flex items-center gap-2">
-          <h1 class="text-base sm:text-lg font-bold text-white">Legend Material Calculator</h1>
+          <h1 class="text-base sm:text-lg font-bold text-white">Legend Dragon Material Calculator</h1>
           <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">Legend Dragon Gear</span>
         </div>
         <p class="text-xs text-slate-400 mt-0.5">Enter your owned Rare, Epic, and Legendary materials to compute remaining crafts & combine fees.</p>
@@ -662,13 +689,9 @@ function renderDragon() {
 
 /* ============================================================================
    TAB 3: LEGEND CONSTITUTION CALCULATOR
-   - Herb Leaf / Reishi / Herb Root kept together as one unified Herb
-   - Start crafting from: 'uc' | 'rare' | 'epic'
-   - Rare:   10 UC,   2 Life Essence,   1,000 Copper,    500 Energy
-   - Epic:   10 Rare, 10 Life Essence,  10,000 Copper,  2,500 Energy
-   - Legend: 10 Epic, 50 Life Essence,  50,000 Copper, 12,500 Energy
    ============================================================================ */
 function renderConstitution() {
+  clearActiveTimers();
   let startTier = 'uc';
 
   preview.innerHTML = `
@@ -901,22 +924,9 @@ function renderConstitution() {
 
 /* ============================================================================
    TAB 4: LEGEND PROMOTION CALCULATOR
-   - Supports multiple Legend Promotion materials:
-       1. Moonlight Magic Stone (Glitter, Copper, Darksteel)
-       2. Blue Devil Stone (Glitter, Copper, Darksteel)
-       3. Purified Water (Life Essence, Copper, Energy)
-       4. Virtue Pill (Life Essence, Copper, Energy)
-   - Start crafting from: 'uc' | 'rare' | 'epic'
-   - Moonlight Magic Stone & Blue Devil Stone:
-       Rare:   10 UC,   5 Glitter,  2,000 Copper,   1,000 Darksteel
-       Epic:   10 Rare, 20 Glitter, 20,000 Copper,   5,000 Darksteel
-       Legend: 10 Epic, 60 Glitter, 10,000 Copper,  25,000 Darksteel
-   - Purified Water & Virtue Pill:
-       Rare:   10 UC,   10 Life Essence,   2,000 Copper,   1,000 Energy
-       Epic:   10 Rare, 40 Life Essence,  20,000 Copper,   5,000 Energy
-       Legend: 10 Epic, 120 Life Essence, 100,000 Copper, 25,000 Energy
    ============================================================================ */
 function renderPromotion() {
+  clearActiveTimers();
   let promoStartTier = 'uc';
 
   const PROMO_ITEMS = [
@@ -972,7 +982,6 @@ function renderPromotion() {
 
   preview.innerHTML = `
     <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 shadow-lg flex flex-col gap-4">
-      <!-- Header & Global Controls -->
       <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pb-3 border-b border-slate-800">
         <div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -995,9 +1004,7 @@ function renderPromotion() {
         </div>
       </div>
 
-      <!-- Main Workspace -->
       <div class="grid grid-cols-1 xl:grid-cols-12 gap-3">
-        <!-- Left: Legend Material Inputs & Per-Material Breakdown (7 cols) -->
         <section class="xl:col-span-7 bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -1048,7 +1055,6 @@ function renderPromotion() {
             </div>
           </div>
 
-          <!-- Recipe Reference -->
           <div class="bg-slate-900/80 border border-slate-800/90 rounded-lg p-3 text-[11px] text-slate-300 grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div>
               <div class="font-bold text-sky-300 uppercase tracking-wider text-[10px] mb-1">Moonlight Magic Stone & Blue Devil Stone</div>
@@ -1065,7 +1071,6 @@ function renderPromotion() {
           </div>
         </section>
 
-        <!-- Right: Combined Total Materials & Currencies Needed (5 cols) -->
         <section class="xl:col-span-5 bg-slate-950/80 border border-slate-800 rounded-xl p-4 flex flex-col justify-between gap-2.5">
           <div class="space-y-2.5">
             <div class="text-xs font-bold uppercase tracking-wider text-amber-400">Total Materials & Resources Needed</div>
@@ -1124,7 +1129,6 @@ function renderPromotion() {
     let totalCopper = 0;
     let totalDarksteel = 0;
     let totalEnergy = 0;
-    let totalStartHerbs = 0;
 
     const badgeEl = document.getElementById('pStartBadge');
     badgeEl.textContent = `Starting from ${promoStartTier.toUpperCase()}`;
@@ -1155,10 +1159,6 @@ function renderPromotion() {
       totalDarksteel += itemDarksteel;
       totalEnergy += itemEnergy;
 
-      if (promoStartTier === 'uc') totalStartHerbs += ucCount;
-      else if (promoStartTier === 'rare') totalStartHerbs += rareCount;
-      else totalStartHerbs += epicCount;
-
       const ucCell = document.getElementById(`p-${item.id}-uc`);
       const rareCell = document.getElementById(`p-${item.id}-rare`);
       const epicCell = document.getElementById(`p-${item.id}-epic`);
@@ -1185,7 +1185,6 @@ function renderPromotion() {
     document.getElementById('pTotalCopper').textContent = fmt(totalCopper);
     document.getElementById('pTotalDarksteel').textContent = fmt(totalDarksteel);
     document.getElementById('pTotalEnergy').textContent = fmt(totalEnergy);
-    document.getElementById('pTotalStartHerbs').textContent = fmt(totalStartHerbs);
   }
 
   preview.querySelectorAll('.promo-start-btn').forEach((btn) => {
@@ -1233,16 +1232,733 @@ function renderPromotion() {
 }
 
 /* ============================================================================
+   TAB 6: BOSS SPAWN TRACKER (CONSOLIDATED MIRAGE SHIP LAYER 1 & LAYER 3)
+   - Consolidated Mirage Ship Layer 1 & Layer 3 schedule & live tracker
+   - Server Region switcher (ASIA UTC+8 default, INMENA UTC+6, EU UTC+2, SA UTC-3, NA UTC-4)
+   - Live Server Time & Local Time clocks + Weekly Reset countdown
+   - Upcoming / Recently Spawned Bosses highlight cards (Next 30m & Live)
+   - Consolidated Mirage Ship Layer 1 & Layer 3 table/cards with Layer filter,
+     World filter, Search, Alarm toggles (Web Audio API chime), Weekly Kill checkboxes,
+     and Manual "Killed Now" / custom spawn override timers persisted in localStorage.
+   ============================================================================ */
+function renderBossTracker() {
+  clearActiveTimers();
+
+  const STORAGE_KEY = 'mvp_nambawan_mirage_boss_v1';
+
+  // Regional Server UTC offsets (hours)
+  const REGIONS = {
+    ASIA:   { label: 'ASIA (UTC+8)',   offset: 8 },
+    INMENA: { label: 'INMENA (UTC+6)', offset: 6 },
+    EU:     { label: 'EU (UTC+2)',     offset: 2 },
+    SA:     { label: 'SA (UTC-3)',     offset: -3 },
+    NA:     { label: 'NA (UTC-4)',     offset: -4 }
+  };
+
+  // Boss schedule copied from the reference tracker: Mirage Ship - Layer 3 and Layer 1 only.
+  const MIRAGE_BOSSES = [
+    { id: 'l3-mata', layer: 'Layer 3', world: 'W1', lv: '—', map: "Bullface Forest", name: "Mata", intervalH: 2, times: ["02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00", "24:00"] },
+    { id: 'l3-boltox', layer: 'Layer 3', world: 'W1', lv: '—', map: "Demon Bull Temple 1F", name: "Boltox", intervalH: 2, times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
+    { id: 'l3-bullface-fiend-king', layer: 'Layer 3', world: 'W1', lv: '—', map: "Bullface Fiend King's Sanctuary", name: "Bullface Fiend King", intervalH: 3, times: ["03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00", "24:00"] },
+    { id: 'l3-yeo-wihuang', layer: 'Layer 3', world: 'W8', lv: '—', map: "Whitemaur Sealing Circle", name: "Yeo Wihuang", intervalH: 4, times: ["01:00", "05:00", "09:00", "13:00", "17:00", "21:00"] },
+    { id: 'l3-taehyul', layer: 'Layer 3', world: 'W7', lv: '—', map: "Taehyul's Garden", name: "Taehyul", intervalH: 2, times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
+    { id: 'l3-yiun', layer: 'Layer 3', world: 'W7', lv: '—', map: "Demonic Cult Main Hall", name: "Yiun", intervalH: 3, times: ["02:00", "05:00", "08:00", "11:00", "14:00", "17:00", "20:00", "23:00"] },
+    { id: 'l3-nefariox', layer: 'Layer 3', world: 'W4', lv: '—', map: "Phantasia Desert", name: "Nefariox Obdurate Zenith", intervalH: 2, times: ["02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00", "24:00"] },
+    { id: 'l3-kurilaica', layer: 'Layer 3', world: 'W4', lv: '—', map: "Overlord Sealing Circle", name: "Kurilaica", intervalH: 3, times: ["03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00", "24:00"] },
+    { id: 'l3-juhui', layer: 'Layer 3', world: 'W2', lv: '—', map: "Redmoon Mountain", name: "Juhui", intervalH: 3, times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+    { id: 'l3-faluk', layer: 'Layer 3', world: 'W5', lv: '—', map: "Great Sabuk Wall Camp", name: "Faluk", intervalH: 3, times: ["03:30", "06:30", "09:30", "12:30", "15:30", "18:30", "21:30", "24:30"] },
+    { id: 'l3-tale-warper-fiend', layer: 'Layer 3', world: 'W5', lv: '—', map: "Illusion Temple", name: "Tale Warper Fiend", intervalH: 3, times: ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"] },
+    { id: 'l3-dusk-armado-emperor', layer: 'Layer 3', world: 'W3', lv: '—', map: "Viperbeast Plain", name: "Dusk Armado Emperor", intervalH: 2, times: ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"] },
+    { id: 'l3-mara', layer: 'Layer 3', world: 'W3', lv: '—', map: "Rockut Tomb", name: "Mara", intervalH: 3, times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+    { id: 'l3-tombbeast-gyo', layer: 'Layer 3', world: 'W3', lv: '—', map: "Nefariox Necropolis", name: "Tombbeast Gyo", intervalH: 6, times: ["02:30", "08:30", "14:30", "20:30"] },
+    { id: 'l3-boodo', layer: 'Layer 3', world: 'W3', lv: '—', map: "Rockut Tomb", name: "Boodo", intervalH: 6, times: ["03:30", "09:30", "15:30", "21:30"] },
+    { id: 'l3-cheol-mokgang', layer: 'Layer 3', world: 'W6', lv: '—', map: "Bicheon Town", name: "Cheol Mokgang", intervalH: 2, times: ["02:30", "04:30", "06:30", "08:30", "10:30", "12:30", "14:30", "16:30", "18:30", "20:30", "22:30", "24:30"] },
+    { id: 'l3-hong-yeo', layer: 'Layer 3', world: 'W6', lv: '—', map: "Demoniac Mine", name: "Hong Yeo", intervalH: 2, times: ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"] },
+    { id: 'l3-bicheon-sura', layer: 'Layer 3', world: 'W6', lv: '—', map: "Bicheon Town", name: "Bicheon Sura", intervalH: 6, times: ["04:30", "10:30", "16:30", "22:30"] },
+    { id: 'l3-wuihan', layer: 'Layer 3', world: 'W6', lv: '—', map: "Phantom Woods", name: "Wuihan", intervalH: 6, times: ["05:30", "11:30", "17:30", "23:30"] },
+    { id: 'l3-obscene-yeticlops', layer: 'Layer 3', world: 'W6', lv: '—', map: "Bicheon Labyrinth", name: "Obscene Yeticlops", intervalH: 6, times: ["06:30", "12:30", "18:30", "24:30"] },
+    { id: 'l1-jihwa', layer: 'Layer 1', world: 'W1', lv: '—', map: "Unseo Town", name: "Jihwa", intervalH: 3, times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+    { id: 'l1-nighteyes-yaksha', layer: 'Layer 1', world: 'W1', lv: '—', map: "Seven Valleys Mountain", name: "Nighteyes Yaksha", intervalH: 6, times: ["03:30", "09:30", "15:30", "21:30"] },
+    { id: 'l1-black-carapace-dusk-armado', layer: 'Layer 1', world: 'W1', lv: '—', map: "Seven Valleys Mountain", name: "Black Carapace Dusk Armado", intervalH: 3, times: ["03:30", "06:30", "09:30", "12:30", "15:30", "18:30", "21:30", "24:30"] },
+    { id: 'l1-bulhu', layer: 'Layer 1', world: 'W1', lv: '—', map: "Roairing Flame Island", name: "Bulhu", intervalH: 6, times: ["04:30", "10:30", "16:30", "22:30"] },
+    { id: 'l1-guemugwang', layer: 'Layer 1', world: 'W2', lv: '—', map: "Nine Dragon Ice Field", name: "Guemugwang", intervalH: 6, times: ["05:30", "11:30", "17:30", "23:30"] },
+    { id: 'l1-do-maeongryong', layer: 'Layer 1', world: 'W2', lv: '—', map: "Underground Jail", name: "Do Maeongryong", intervalH: 6, times: ["06:30", "12:30", "18:30", "24:30"] },
+    { id: 'l1-molgrash', layer: 'Layer 1', world: 'W2', lv: '—', map: "Underground Jail", name: "Molgrash", intervalH: 3, times: ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"] },
+    { id: 'l1-wi-gwangryeong', layer: 'Layer 1', world: 'W2', lv: '—', map: "Nice Dragon Palace", name: "Wi Gwangryeong", intervalH: 3, times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+    { id: 'l1-krog', layer: 'Layer 1', world: 'W3', lv: '—', map: "Primal Nefariox Ruins", name: "Krog", intervalH: 6, times: ["01:30", "07:30"] },
+    { id: 'l1-kelis', layer: 'Layer 1', world: 'W3', lv: '—', map: "Frozen Gorge", name: "Kelis", intervalH: 6, times: ["02:30", "08:30"] },
+    { id: 'l1-talasa', layer: 'Layer 1', world: 'W3', lv: '—', map: "Frozen Gorge", name: "Talasa", intervalH: 3, times: ["02:30", "05:30", "08:30", "11:30"] },
+    { id: 'l1-barkas', layer: 'Layer 1', world: 'W3', lv: '—', map: "Ancient One's Old Castle", name: "Barkas", intervalH: 6, times: ["03:30", "09:30"] },
+    { id: 'l1-bargan', layer: 'Layer 1', world: 'W3', lv: '—', map: "Hydra's Temple", name: "Bargan", intervalH: 3, times: ["03:30", "06:30", "09:30", "12:30"] },
+    { id: 'l1-morg', layer: 'Layer 1', world: 'W3', lv: '—', map: "Hydra's Temple", name: "Morg", intervalH: 6, times: ["04:30", "10:30"] },
+    { id: 'l1-bordo', layer: 'Layer 1', world: 'W3', lv: '—', map: "Hydra's Depths", name: "Bordo", intervalH: 6, times: ["05:30", "11:30"] },
+  ];
+
+  // Load persisted state
+  let state = {
+    region: 'ASIA',
+    layerFilter: 'ALL',     // 'ALL' | 'Layer 1' | 'Layer 3'
+    statusFilter: 'ALL',    // 'ALL' | 'ALARMED' | 'ALIVE' | 'UNDONE'
+    search: '',
+    soundEnabled: true,
+    alarms: {},             // { [bossId]: true }
+    killedWeekly: {},       // { [bossId]: true }
+    manualOverrides: {}     // { [bossId]: targetSpawnEpochMs }
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === 'object') {
+      state = { ...state, ...saved };
+    }
+  } catch (e) {
+    // Fallback to defaults if storage unavailable
+  }
+
+  // Enable alarms by default on first visit if empty
+  if (Object.keys(state.alarms).length === 0) {
+    MIRAGE_BOSSES.forEach((b) => { state.alarms[b.id] = true; });
+  }
+
+  const alertedKeys = new Set();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  // Web Audio pleasant alert chime (no external audio files)
+  function playAlertChime() {
+    if (!state.soundEnabled) return;
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      [587.33, 880].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.14);
+        osc.stop(now + idx * 0.14 + 0.38);
+      });
+    } catch (e) {}
+  }
+
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  function formatDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const d = Math.floor(totalSec / 86400);
+    const h = Math.floor((totalSec % 86400) / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    if (d > 0) return `${d}d ${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+    return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+  }
+
+  // Compute Server Time Date parts given UTC epoch ms and region offset
+  function getServerParts(nowMs, offsetHours) {
+    const shifted = new Date(nowMs + offsetHours * 3600000);
+    return {
+      year: shifted.getUTCFullYear(),
+      month: shifted.getUTCMonth(),
+      date: shifted.getUTCDate(),
+      day: shifted.getUTCDay(),
+      hours: shifted.getUTCHours(),
+      minutes: shifted.getUTCMinutes(),
+      seconds: shifted.getUTCSeconds()
+    };
+  }
+
+  // Convert a server-time (Y, M, D, HH, MM) into UTC epoch ms
+  function serverTimeToEpoch(year, month, date, hh, mm, offsetHours) {
+    return Date.UTC(year, month, date, hh, mm, 0, 0) - offsetHours * 3600000;
+  }
+
+  // Compute Next Spawn & Most Recent Spawn for a Mirage Boss
+  function computeBossTiming(boss, nowMs) {
+    const offset = REGIONS[state.region].offset;
+
+    // Check if user set a manual timer override (e.g. "Killed Now" or custom time)
+    if (state.manualOverrides[boss.id]) {
+      const targetMs = state.manualOverrides[boss.id];
+      const diff = targetMs - nowMs;
+      // Clear expired override once 15 mins past spawn
+      if (diff < -15 * 60000) {
+        delete state.manualOverrides[boss.id];
+        saveState();
+      } else {
+        const srv = getServerParts(targetMs, offset);
+        const loc = new Date(targetMs);
+        return {
+          nextEpoch: targetMs,
+          msUntil: diff,
+          isLive: diff <= 0 && diff >= -15 * 60000,
+          sinceSpawnMs: diff < 0 ? Math.abs(diff) : null,
+          nextServerStr: `${pad2(srv.hours)}:${pad2(srv.minutes)}`,
+          nextLocalStr: `${pad2(loc.getHours())}:${pad2(loc.getMinutes())}`,
+          isManual: true
+        };
+      }
+    }
+
+    const srvNow = getServerParts(nowMs, offset);
+    const candidates = [];
+
+    // Check yesterday, today, and tomorrow in server time
+    for (let dayDelta = -1; dayDelta <= 1; dayDelta++) {
+      for (const tStr of boss.times) {
+        const [hh, mm] = tStr.split(':').map(Number);
+        const epoch = serverTimeToEpoch(srvNow.year, srvNow.month, srvNow.date + dayDelta, hh, mm, offset);
+        candidates.push({ epoch, serverStr: tStr });
+      }
+    }
+    candidates.sort((a, b) => a.epoch - b.epoch);
+
+    let lastPast = null;
+    let nextFuture = null;
+    for (const c of candidates) {
+      if (c.epoch <= nowMs) lastPast = c;
+      else if (!nextFuture) nextFuture = c;
+    }
+
+    // Consider a boss "LIVE / Recently Spawned" within 15 minutes after spawn
+    const LIVE_WINDOW_MS = 15 * 60 * 1000;
+    const sinceSpawnMs = lastPast ? nowMs - lastPast.epoch : Infinity;
+    const isLive = sinceSpawnMs >= 0 && sinceSpawnMs <= LIVE_WINDOW_MS;
+
+    const target = nextFuture || candidates[candidates.length - 1];
+    const locDate = new Date(target.epoch);
+
+    return {
+      nextEpoch: target.epoch,
+      msUntil: target.epoch - nowMs,
+      isLive,
+      sinceSpawnMs: isLive ? sinceSpawnMs : null,
+      lastServerStr: lastPast ? lastPast.serverStr : '',
+      nextServerStr: target.serverStr,
+      nextLocalStr: `${pad2(locDate.getHours())}:${pad2(locDate.getMinutes())}`,
+      isManual: false
+    };
+  }
+
+  // Weekly Reset countdown (Monday 00:00 Server Time)
+  function getWeeklyResetMs(nowMs) {
+    const offset = REGIONS[state.region].offset;
+    const srv = getServerParts(nowMs, offset);
+    const daysUntilMon = (8 - srv.day) % 7 || 7;
+    return serverTimeToEpoch(srv.year, srv.month, srv.date + daysUntilMon, 0, 0, offset) - nowMs;
+  }
+
+  preview.innerHTML = `
+    <!-- Top Header & Live Clocks (Mir4 Boss Spawn Tracker Layout) -->
+    <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-lg flex flex-col gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-base sm:text-lg">☠️</span>
+            <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Boss Spawn Tracker — Mirage Ship (Layer 1 & Layer 3)</h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${MIRAGE_BOSSES.length} Consolidated Bosses</span>
+          </div>
+          <p class="text-xs text-slate-400 mt-0.5">Consolidated real-time spawn schedule, live countdowns, audio alerts, and weekly kill checklist for Mirage Ship Layer 1 & Layer 3.</p>
+        </div>
+
+        <!-- Region & Sound Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            <span class="text-[11px] font-semibold text-slate-400">Server:</span>
+            <select id="bRegionSelect" aria-label="Select Server Region" class="bg-transparent text-xs font-bold text-sky-300 cursor-pointer">
+              ${Object.entries(REGIONS).map(([code, r]) => `<option value="${code}" class="bg-slate-900 text-white" ${state.region === code ? 'selected' : ''}>${r.label}</option>`).join('')}
+            </select>
+          </div>
+
+          <button type="button" id="bSoundToggle" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${state.soundEnabled ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}">
+            <span id="bSoundIcon">${state.soundEnabled ? '🔊' : '🔇'}</span>
+            <span id="bSoundLabel">${state.soundEnabled ? 'Sound ON' : 'Sound OFF'}</span>
+          </button>
+
+          <button type="button" id="bTestChime" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer" title="Test spawn alert sound">
+            🔔 Test
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Live Telemetry KPI Cards (Server Time, Local Time, Next Boss, Weekly Progress) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="bg-slate-950/90 border border-sky-500/25 rounded-xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+            <span>SERVER TIME</span>
+            <span id="bServerRegionBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">${state.region}</span>
+          </div>
+          <div id="bServerClock" class="text-xl sm:text-2xl font-extrabold text-sky-300 font-mono mt-1">--:--:--</div>
+          <div id="bWeeklyReset" class="text-[11px] text-slate-500 mt-0.5">Weekly Reset: --d --h</div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
+            <span>MY LOCAL TIME</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">DEVICE</span>
+          </div>
+          <div id="bLocalClock" class="text-xl sm:text-2xl font-extrabold text-white font-mono mt-1">--:--:--</div>
+          <div id="bLocalDate" class="text-[11px] text-slate-500 mt-0.5">---</div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-amber-500/25 rounded-xl p-3 glow-legend">
+          <div class="flex items-center justify-between text-[11px] text-amber-400 font-semibold">
+            <span>NEXT SPAWN IN</span>
+            <span id="bNextServerTag" class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">--:--</span>
+          </div>
+          <div id="bNextCountdown" class="text-xl sm:text-2xl font-extrabold text-amber-300 font-mono mt-1">--:--:--</div>
+          <div id="bNextBossNames" class="text-[11px] text-slate-300 truncate mt-0.5">Loading schedule...</div>
+        </div>
+
+        <div class="bg-slate-950/90 border border-emerald-500/25 rounded-xl p-3">
+          <div class="flex items-center justify-between text-[11px] text-emerald-400 font-semibold">
+            <span>WEEKLY KILLS</span>
+            <button type="button" id="bResetWeekly" class="text-[10px] px-1.5 py-0.5 rounded bg-rose-950/70 hover:bg-rose-900 text-rose-300 border border-rose-800/50 font-bold cursor-pointer">Reset</button>
+          </div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="bKilledCount" class="text-xl sm:text-2xl font-extrabold text-emerald-300">0 / ${MIRAGE_BOSSES.length}</span>
+            <span id="bAlarmsCount" class="text-xs font-semibold text-slate-400">(0 🔔)</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden mt-1.5 border border-slate-800">
+            <div id="bWeeklyBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Void Orb schedules are part of the Boss Spawn tab -->
+    <section class="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-950 p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <div class="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-[10px] font-extrabold tracking-widest text-violet-200">SPECIAL SCHEDULE · DISPLAY ONLY</div>
+          <h2 class="mt-2 text-lg sm:text-xl font-extrabold text-white">Void Orb Schedule</h2>
+          <p class="mt-1 text-xs text-slate-400">Fixed daily spawn times. Void Orbs cannot be marked killed or manually reset.</p>
+        </div>
+        <div class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 min-w-[150px]">
+          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
+          <div id="voidOrbClock" class="mt-1 font-mono text-xl font-extrabold text-sky-300">--:--:--</div>
+          <div class="text-[10px] text-slate-500">UTC+8</div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <article class="rounded-xl border border-violet-500/30 bg-slate-950/70 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-lg bg-violet-500/15 border border-violet-400/30 px-3 py-1 text-xs font-extrabold text-violet-200">World 1</span>
+            <span class="text-[10px] font-extrabold tracking-widest text-emerald-300">DAILY · EVERY 6 HOURS</span>
+          </div>
+          <h3 class="mt-3 text-lg font-extrabold text-white">Void Orb 1</h3>
+          <p class="mt-1 text-sm text-slate-400">Roaring Flame Island</p>
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${['03:00', '09:00', '15:00', '21:00'].map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('')}
+          </div>
+        </article>
+        <article class="rounded-xl border border-violet-500/30 bg-slate-950/70 p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="rounded-lg bg-violet-500/15 border border-violet-400/30 px-3 py-1 text-xs font-extrabold text-violet-200">World 2</span>
+            <span class="text-[10px] font-extrabold tracking-widest text-emerald-300">DAILY · EVERY 6 HOURS</span>
+          </div>
+          <h3 class="mt-3 text-lg font-extrabold text-white">Void Orb 2</h3>
+          <p class="mt-1 text-sm text-slate-400">Nine Dragon Palace</p>
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            ${['05:00', '11:00', '17:00', '23:00'].map(t => `<div class="rounded-lg border border-violet-400/20 bg-violet-500/10 py-2.5 text-center font-mono text-lg font-extrabold text-violet-100">${t}</div>`).join('')}
+          </div>
+        </article>
+      </div>
+      <p class="mt-3 text-center text-[10px] text-slate-500">Schedule remains visible continuously · ASIA server time (UTC+8)</p>
+    </section>
+
+    <!-- Upcoming & Recently Spawned Strip -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 shadow-lg">
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-amber-400 text-sm">⚡</span>
+          <h2 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white">Upcoming & Recently Spawned (Mirage L1 & L3)</h2>
+        </div>
+        <span id="bSpotlightSummary" class="text-[11px] text-slate-400">Live window: 15m post-spawn</span>
+      </div>
+      <div id="bSpotlightGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+    </section>
+
+    <!-- Consolidated Filter & Search Toolbar + Master Boss Table -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-lg flex flex-col gap-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <!-- Layer & Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" data-layer-filter="ALL" class="boss-filter-btn ${state.layerFilter === 'ALL' ? 'active' : ''} px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+            All Mirage (L1 + L3)
+          </button>
+          <button type="button" data-layer-filter="Layer 1" class="boss-filter-btn ${state.layerFilter === 'Layer 1' ? 'active' : ''} px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+            <span class="inline-block w-2 h-2 rounded-full bg-sky-400 mr-1.5"></span>Layer 1 (15)
+          </button>
+          <button type="button" data-layer-filter="Layer 3" class="boss-filter-btn ${state.layerFilter === 'Layer 3' ? 'active' : ''} px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 hover:text-white cursor-pointer">
+            <span class="inline-block w-2 h-2 rounded-full bg-amber-400 mr-1.5"></span>Layer 3 (20)
+          </button>
+
+          <span class="h-4 w-px bg-slate-800 mx-1 hidden sm:inline-block"></span>
+
+          <select id="bStatusSelect" aria-label="Filter bosses by status" class="px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+            <option value="ALL" ${state.statusFilter === 'ALL' ? 'selected' : ''}>Status: All Bosses</option>
+            <option value="ALIVE" ${state.statusFilter === 'ALIVE' ? 'selected' : ''}>🟢 Live / Spawning Soon (&lt;30m)</option>
+            <option value="ALARMED" ${state.statusFilter === 'ALARMED' ? 'selected' : ''}>🔔 Alarmed Only</option>
+            <option value="UNDONE" ${state.statusFilter === 'UNDONE' ? 'selected' : ''}>⬜ Unkilled This Week</option>
+          </select>
+        </div>
+
+        <!-- Search & Bulk Alarm Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex-1 sm:w-56">
+            <input type="text" id="bSearchInput" value="${state.search}" placeholder="Search boss, map, or W1–W8..."
+              class="w-full pl-3 pr-7 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-medium text-white placeholder-slate-500">
+            <button type="button" id="bClearSearch" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer" title="Clear search">✕</button>
+          </div>
+          <button type="button" id="bToggleAllAlarms" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 cursor-pointer">
+            🔔 Toggle All
+          </button>
+        </div>
+      </div>
+
+      <!-- Consolidated Boss Table -->
+      <div class="overflow-x-auto rounded-xl border border-slate-800">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-950 text-slate-300 border-b border-slate-800 text-[11px] uppercase tracking-wider">
+              <th class="py-2.5 px-3 font-bold w-10 text-center">Done</th>
+              <th class="py-2.5 px-3 font-bold">Layer / World</th>
+              <th class="py-2.5 px-3 font-bold">Boss & Location</th>
+              <th class="py-2.5 px-3 font-bold text-center">Schedule</th>
+              <th class="py-2.5 px-3 font-bold">Next Spawn (Server / Local)</th>
+              <th class="py-2.5 px-3 font-bold">Countdown / Status</th>
+              <th class="py-2.5 px-3 font-bold text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="bTableBody" class="divide-y divide-slate-800/80 bg-slate-950/40"></tbody>
+        </table>
+      </div>
+    </section>
+  `;
+
+  function updateTrackerUI() {
+    const nowMs = Date.now();
+    const offset = REGIONS[state.region].offset;
+    const srv = getServerParts(nowMs, offset);
+    const localNow = new Date(nowMs);
+
+    // Update Clocks
+    const srvClockEl = document.getElementById('bServerClock');
+    if (!srvClockEl) return; // Tab switched
+    srvClockEl.textContent = `${pad2(srv.hours)}:${pad2(srv.minutes)}:${pad2(srv.seconds)}`;
+    const orbClock = document.getElementById('voidOrbClock');
+    if (orbClock) {
+      const asiaNow = new Date(nowMs + (8 * 60 + new Date(nowMs).getTimezoneOffset()) * 60000);
+      orbClock.textContent = asiaNow.toISOString().slice(11, 19);
+    }
+    document.getElementById('bLocalClock').textContent = `${pad2(localNow.getHours())}:${pad2(localNow.getMinutes())}:${pad2(localNow.getSeconds())}`;
+    document.getElementById('bLocalDate').textContent = localNow.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    document.getElementById('bWeeklyReset').textContent = `Weekly Reset: ${formatDuration(getWeeklyResetMs(nowMs))}`;
+
+    // Compute timings for all bosses
+    const enriched = MIRAGE_BOSSES.map((b) => {
+      const timing = computeBossTiming(b, nowMs);
+      // Trigger chime if alarm active & within 2 seconds of exact spawn
+      if (state.alarms[b.id] && Math.abs(timing.msUntil) <= 1500) {
+        const alertKey = `${b.id}_${Math.floor(timing.nextEpoch / 60000)}`;
+        if (!alertedKeys.has(alertKey)) {
+          alertedKeys.add(alertKey);
+          playAlertChime();
+        }
+      }
+      return { ...b, timing };
+    });
+
+    // Sort by soonest next spawn
+    const sortedByNext = [...enriched].sort((a, b) => a.timing.msUntil - b.timing.msUntil);
+    const nextGroup = sortedByNext[0];
+    if (nextGroup) {
+      const sameWave = sortedByNext.filter((item) => Math.abs(item.timing.msUntil - nextGroup.timing.msUntil) < 60000);
+      document.getElementById('bNextCountdown').textContent = formatDuration(nextGroup.timing.msUntil);
+      document.getElementById('bNextServerTag').textContent = `${nextGroup.timing.nextServerStr} SRV`;
+      document.getElementById('bNextBossNames').textContent = sameWave.map((x) => `${x.name} (${x.layer === 'Layer 1' ? 'L1' : 'L3'}/${x.world})`).join(', ');
+    }
+
+    // Update Weekly Kill & Alarm stats
+    const killTrackedBosses = MIRAGE_BOSSES.filter((b) => !b.isUnkillable);
+    const killedTotal = killTrackedBosses.filter((b) => state.killedWeekly[b.id]).length;
+    const alarmsTotal = MIRAGE_BOSSES.filter((b) => state.alarms[b.id]).length;
+    document.getElementById('bKilledCount').textContent = `${killedTotal} / ${killTrackedBosses.length}`;
+    document.getElementById('bAlarmsCount').textContent = `(${alarmsTotal} 🔔)`;
+    document.getElementById('bWeeklyBar').style.width = `${((killedTotal / killTrackedBosses.length) * 100).toFixed(1)}%`;
+
+    // Render Spotlight Cards (Live bosses first, then soonest upcoming)
+    const liveBosses = enriched.filter((b) => b.timing.isLive);
+    const upcomingBosses = sortedByNext.filter((b) => !b.timing.isLive);
+    const spotlightList = [...liveBosses, ...upcomingBosses].slice(0, 4);
+
+    document.getElementById('bSpotlightSummary').textContent = liveBosses.length > 0
+      ? `🟢 ${liveBosses.length} Boss${liveBosses.length > 1 ? 'es' : ''} Live Now`
+      : `Next wave in ${nextGroup ? formatDuration(nextGroup.timing.msUntil) : '--:--'}`;
+
+    const spotlightGrid = document.getElementById('bSpotlightGrid');
+    spotlightGrid.innerHTML = spotlightList.map((b) => {
+      const isL1 = b.layer === 'Layer 1';
+      const layerBadge = isL1
+        ? `<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 font-bold text-[10px]">L1 · ${b.world}</span>`
+        : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold text-[10px]">L3 · ${b.world}</span>`;
+      const isSoon = !b.timing.isLive && b.timing.msUntil <= 30 * 60000;
+
+      return `
+        <div class="bg-slate-950/90 border ${b.timing.isLive ? 'border-emerald-500/60' : isSoon ? 'spawning-soon-card border-rose-500/50' : 'border-slate-800'} rounded-xl p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${layerBadge}
+                <span class="text-[10px] text-slate-400 truncate">${b.map}</span>
+              </div>
+              <div class="text-sm font-bold text-white truncate mt-1">${b.name}</div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${b.timing.isLive ? 'bg-emerald-500/20 text-emerald-300' : isSoon ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300'}">
+              ${b.timing.isLive ? '● LIVE' : isSoon ? 'SOON' : 'DAILY'}
+            </span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+            <div>
+              <div class="text-[10px] text-slate-400">${b.timing.isLive ? `Spawned ${b.timing.lastServerStr}` : `Next ${b.timing.nextServerStr} SRV (${b.timing.nextLocalStr} LOC)`}</div>
+              <div class="font-mono font-extrabold ${b.timing.isLive ? 'text-emerald-400' : isSoon ? 'text-amber-300' : 'text-sky-300'}">
+                ${b.timing.isLive ? `Up ${formatDuration(b.timing.sinceSpawnMs)} ago` : formatDuration(b.timing.msUntil)}
+              </div>
+            </div>
+            <button type="button" data-kill-now="${b.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700 text-[11px] font-bold text-slate-200 hover:text-rose-200 cursor-pointer" title="Set a manual timer using the shortest listed schedule gap (+${b.intervalH}h)">
+              ⚔️ Killed
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Filter Consolidated Table
+    const q = state.search.trim().toLowerCase();
+    const filtered = sortedByNext.filter((b) => {
+      if (state.layerFilter !== 'ALL' && b.layer !== state.layerFilter) return false;
+      if (state.statusFilter === 'ALIVE' && !(b.timing.isLive || b.timing.msUntil <= 30 * 60000)) return false;
+      if (state.statusFilter === 'ALARMED' && !state.alarms[b.id]) return false;
+      if (state.statusFilter === 'UNDONE' && state.killedWeekly[b.id]) return false;
+      if (q) {
+        const hay = `${b.name} ${b.map} ${b.layer} ${b.world} lv.${b.lv}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const tbody = document.getElementById('bTableBody');
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+            No Mirage Ship Layer 1 or Layer 3 bosses match your current filter.
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((b) => {
+      const isDone = !b.isUnkillable && !!state.killedWeekly[b.id];
+      const isAlarm = !!state.alarms[b.id];
+      const isL1 = b.layer === 'Layer 1';
+      const isSoon = !b.timing.isLive && b.timing.msUntil <= 30 * 60000;
+
+      const statusHtml = b.timing.isLive
+        ? `<div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold text-[11px]">
+             <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+             LIVE (${formatDuration(b.timing.sinceSpawnMs)} ago)
+           </div>`
+        : `<div class="font-mono font-extrabold text-sm ${isSoon ? 'text-amber-300' : 'text-sky-300'}">
+             ${formatDuration(b.timing.msUntil)}
+           </div>`;
+
+      return `
+        <tr class="hover:bg-slate-900/70 transition-colors ${isDone ? 'opacity-55' : ''}">
+          <td class="py-2.5 px-3 text-center">
+            ${b.isUnkillable ? '<span class="text-[10px] font-bold text-violet-300" title="Schedule-only boss">—</span>' : `<input type="checkbox" data-weekly-id="${b.id}" ${isDone ? 'checked' : ''} aria-label="Mark ${b.name} weekly kill" class="w-4 h-4 rounded accent-emerald-500 cursor-pointer">`}
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded font-bold text-[11px] ${isL1 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
+              ${isL1 ? 'L1' : 'L3'} · ${b.world}
+            </span>
+            
+          </td>
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-white ${isDone ? 'line-through text-slate-400' : ''}">${b.name}</div>
+            <div class="text-[11px] text-slate-400">${b.map}</div>
+          </td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300">
+              Daily · ${b.times.length} times
+            </span>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <div class="font-bold text-slate-200">
+              ${b.timing.nextServerStr} <span class="text-[10px] text-sky-400 font-semibold">SRV</span>
+              <span class="text-slate-600 mx-1">/</span>
+              ${b.timing.nextLocalStr} <span class="text-[10px] text-slate-400 font-semibold">LOC</span>
+              ${b.timing.isManual ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">Manual</span>' : ''}
+            </div>
+            <div class="text-[10px] text-slate-500 mt-0.5 truncate max-w-[210px]" title="Server spawn hours: ${b.times.join(', ')}">
+              Schedule: ${b.times.join(' · ')}
+            </div>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            ${statusHtml}
+          </td>
+          <td class="py-2.5 px-3 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" data-alarm-id="${b.id}" class="px-2 py-1 rounded-lg border text-xs font-bold cursor-pointer ${isAlarm ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'}" title="Toggle spawn chime">
+                ${isAlarm ? '🔔' : '🔕'}
+              </button>
+              ${b.isUnkillable ? '<span class="px-2 py-1 rounded-lg bg-violet-500/10 border border-violet-500/25 text-[10px] font-bold text-violet-300">SCHEDULE ONLY</span>' : `<button type="button" data-kill-now="${b.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700 text-[11px] font-bold text-slate-200 hover:text-rose-200 cursor-pointer" title="Set a manual timer using the shortest listed schedule gap (+${b.intervalH}h)">⚔️ Kill Now</button>${b.timing.isManual ? `<button type="button" data-clear-manual="${b.id}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer" title="Revert to fixed server schedule">↺</button>` : ''}`}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // Event Listeners
+  document.getElementById('bRegionSelect').addEventListener('change', (e) => {
+    state.region = e.target.value;
+    document.getElementById('bServerRegionBadge').textContent = state.region;
+    saveState();
+    updateTrackerUI();
+  });
+
+  document.getElementById('bSoundToggle').addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    const btn = document.getElementById('bSoundToggle');
+    btn.className = `px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${state.soundEnabled ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`;
+    document.getElementById('bSoundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+    document.getElementById('bSoundLabel').textContent = state.soundEnabled ? 'Sound ON' : 'Sound OFF';
+    if (state.soundEnabled) playAlertChime();
+    saveState();
+  });
+
+  document.getElementById('bTestChime').addEventListener('click', () => {
+    const prev = state.soundEnabled;
+    state.soundEnabled = true;
+    playAlertChime();
+    state.soundEnabled = prev;
+  });
+
+  preview.querySelectorAll('.boss-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.layerFilter = btn.dataset.layerFilter;
+      preview.querySelectorAll('.boss-filter-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.layerFilter === state.layerFilter);
+      });
+      saveState();
+      updateTrackerUI();
+    });
+  });
+
+  document.getElementById('bStatusSelect').addEventListener('change', (e) => {
+    state.statusFilter = e.target.value;
+    saveState();
+    updateTrackerUI();
+  });
+
+  document.getElementById('bSearchInput').addEventListener('input', (e) => {
+    state.search = e.target.value;
+    saveState();
+    updateTrackerUI();
+  });
+
+  document.getElementById('bClearSearch').addEventListener('click', () => {
+    state.search = '';
+    document.getElementById('bSearchInput').value = '';
+    saveState();
+    updateTrackerUI();
+  });
+
+  document.getElementById('bToggleAllAlarms').addEventListener('click', () => {
+    const anyOff = MIRAGE_BOSSES.some((b) => !state.alarms[b.id]);
+    MIRAGE_BOSSES.forEach((b) => { state.alarms[b.id] = anyOff; });
+    saveState();
+    updateTrackerUI();
+  });
+
+  document.getElementById('bResetWeekly').addEventListener('click', () => {
+    state.killedWeekly = {};
+    saveState();
+    updateTrackerUI();
+  });
+
+  // Delegated clicks for table & spotlight cards
+  preview.addEventListener('click', (e) => {
+    const alarmBtn = e.target.closest('button[data-alarm-id]');
+    if (alarmBtn) {
+      const id = alarmBtn.dataset.alarmId;
+      state.alarms[id] = !state.alarms[id];
+      saveState();
+      updateTrackerUI();
+      return;
+    }
+
+    const killBtn = e.target.closest('button[data-kill-now]');
+    if (killBtn) {
+      const id = killBtn.dataset.killNow;
+      const boss = MIRAGE_BOSSES.find((b) => b.id === id);
+      if (boss && !boss.isUnkillable) {
+        state.manualOverrides[id] = Date.now() + boss.intervalH * 3600000;
+        state.killedWeekly[id] = true;
+        saveState();
+        updateTrackerUI();
+      }
+      return;
+    }
+
+    const clearManualBtn = e.target.closest('button[data-clear-manual]');
+    if (clearManualBtn) {
+      const id = clearManualBtn.dataset.clearManual;
+      delete state.manualOverrides[id];
+      saveState();
+      updateTrackerUI();
+    }
+  });
+
+  preview.addEventListener('change', (e) => {
+    if (e.target.matches('input[data-weekly-id]')) {
+      const id = e.target.dataset.weeklyId;
+      if (MIRAGE_BOSSES.some((b) => b.id === id && b.isUnkillable)) return;
+      state.killedWeekly[id] = e.target.checked;
+      saveState();
+      updateTrackerUI();
+    }
+  });
+
+  updateTrackerUI();
+  activeTimerInterval = setInterval(updateTrackerUI, 1000);
+}
+
+/* ============================================================================
    NAVIGATION ROUTER
    ============================================================================ */
 function showTab(app) {
   nav.querySelectorAll('button').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.app === app);
   });
+  if (app === 'boss') return renderBossTracker();
   if (app === 'stone') return renderStone();
-  if (app === 'dragon') return renderDragon();
-  if (app === 'constitution') return renderConstitution();
   if (app === 'promotion') return renderPromotion();
+  if (app === 'constitution') return renderConstitution();
+  if (app === 'dragon') return renderDragon();
 }
 
 nav.addEventListener('click', (e) => {
@@ -1251,7 +1967,7 @@ nav.addEventListener('click', (e) => {
 });
 
 // Initialize on Tab 1
-showTab('stone');
+showTab('boss');
 </script>
 </body>
 </html>
