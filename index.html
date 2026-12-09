@@ -1321,6 +1321,7 @@ function renderBossTracker() {
   }
 
   const alertedKeys = new Set();
+  const alertedVoidOrbKeys = new Set();
 
   function saveState() {
     try {
@@ -1328,29 +1329,39 @@ function renderBossTracker() {
     } catch (e) {}
   }
 
-  // Web Audio pleasant alert chime (no external audio files)
-  function playAlertChime() {
+  // Web Audio double car-horn style alert for Void Orb spawns.
+  // Uses a low, harmonically rich two-tone "honk-honk" without external audio files.
+  function playVoidOrbHonk() {
     if (!state.soundEnabled) return;
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
       const ctx = new AudioCtx();
-      const now = ctx.currentTime;
-      [587.33, 880].forEach((freq, idx) => {
-        const osc = ctx.createOscillator();
+      const start = ctx.currentTime;
+      [0, 0.42].forEach((delay) => {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, now + idx * 0.14);
-        gain.gain.setValueAtTime(0.001, now + idx * 0.14);
-        gain.gain.exponentialRampToValueAtTime(0.14, now + idx * 0.14 + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.35);
-        osc.connect(gain);
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(350, start + delay);
+        osc2.frequency.setValueAtTime(440, start + delay);
+        gain.gain.setValueAtTime(0.0001, start + delay);
+        gain.gain.exponentialRampToValueAtTime(0.16, start + delay + 0.025);
+        gain.gain.setValueAtTime(0.16, start + delay + 0.22);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.32);
+        osc1.connect(gain);
+        osc2.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + idx * 0.14);
-        osc.stop(now + idx * 0.14 + 0.38);
+        osc1.start(start + delay);
+        osc2.start(start + delay);
+        osc1.stop(start + delay + 0.34);
+        osc2.stop(start + delay + 0.34);
       });
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
     } catch (e) {}
   }
+
 
   const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -1499,6 +1510,15 @@ function renderBossTracker() {
     const nextEl = document.getElementById(`${id}Next`);
     if (countdownEl) countdownEl.textContent = formatDuration(remaining);
     if (nextEl) nextEl.textContent = `Next spawn: ${timeLabel}`;
+
+    // Play one alert when a Void Orb spawn is imminent (once per scheduled spawn).
+    if (state.soundEnabled && remaining <= 1500 && remaining > 0) {
+      const alertKey = `${id}_${next.epoch}`;
+      if (!alertedVoidOrbKeys.has(alertKey)) {
+        alertedVoidOrbKeys.add(alertKey);
+        playVoidOrbHonk();
+      }
+    }
   }
 
   // Weekly Reset countdown (Monday 00:00 Server Time)
@@ -1593,7 +1613,7 @@ function renderBossTracker() {
         <div>
           <div class="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-[10px] font-extrabold tracking-widest text-violet-200">SPECIAL SCHEDULE · DISPLAY ONLY</div>
           <h2 class="mt-2 text-lg sm:text-xl font-extrabold text-white">Void Orb Schedule</h2>
-          <p class="mt-1 text-xs text-slate-400">Live countdowns to the next daily spawn. Void Orbs cannot be marked killed or manually reset.</p>
+          <p class="mt-1 text-xs text-slate-400">Live countdowns to the next daily spawn. A double honk plays at spawn time when the Boss Spawn Sound setting is ON.</p>
         </div>
         <div class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 min-w-[150px]">
           <div id="voidOrbClockLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
@@ -1637,7 +1657,7 @@ function renderBossTracker() {
           </div>
         </article>
       </div>
-      <p class="mt-3 text-center text-[10px] text-slate-500">Schedule remains visible continuously · times follow the selected server region</p>
+      <p class="mt-3 text-center text-[10px] text-slate-500">Schedule remains visible continuously · times follow the selected server region · sound alerts use the global Sound ON/OFF control</p>
     </section>
 
     <!-- Upcoming & Recently Spawned Strip -->
@@ -1753,7 +1773,7 @@ function renderBossTracker() {
         const alertKey = `${b.id}_${Math.floor(timing.nextEpoch / 60000)}`;
         if (!alertedKeys.has(alertKey)) {
           alertedKeys.add(alertKey);
-          playAlertChime();
+          playVoidOrbHonk();
         }
       }
       return { ...b, timing };
@@ -1925,14 +1945,14 @@ function renderBossTracker() {
     btn.className = `px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${state.soundEnabled ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`;
     document.getElementById('bSoundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
     document.getElementById('bSoundLabel').textContent = state.soundEnabled ? 'Sound ON' : 'Sound OFF';
-    if (state.soundEnabled) playAlertChime();
+    if (state.soundEnabled) playVoidOrbHonk();
     saveState();
   });
 
   document.getElementById('bTestChime').addEventListener('click', () => {
     const prev = state.soundEnabled;
     state.soundEnabled = true;
-    playAlertChime();
+    playVoidOrbHonk();
     state.soundEnabled = prev;
   });
 
