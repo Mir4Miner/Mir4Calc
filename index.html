@@ -86,6 +86,9 @@
 </head>
 <body class="bg-grid flex flex-col min-h-screen">
 
+  <!-- Resource MP3 named "alarm" (alarm.mp3) -->
+  <audio id="alarmAudioResource" src="alarm.mp3" preload="auto" loop></audio>
+
   <!-- Top Compact Navigation Header -->
   <header class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur-md border-b border-slate-800/90 px-3 sm:px-5 py-2.5">
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
@@ -134,12 +137,113 @@ const preview = document.getElementById('preview');
 const nav = document.getElementById('nav');
 
 let activeTimerInterval = null;
+let alarmLoopInterval = null;
+let activeAlarmAudioCtx = null;
+let activeAlarmLabel = '';
+let isAlarmRinging = false;
+
+function stopAlarmSound() {
+  isAlarmRinging = false;
+  activeAlarmLabel = '';
+
+  if (alarmLoopInterval) {
+    clearInterval(alarmLoopInterval);
+    alarmLoopInterval = null;
+  }
+
+  const audioEl = document.getElementById('alarmAudioResource');
+  if (audioEl) {
+    try {
+      audioEl.pause();
+      audioEl.currentTime = 0;
+    } catch (e) {}
+  }
+
+  if (activeAlarmAudioCtx) {
+    try {
+      activeAlarmAudioCtx.close();
+    } catch (e) {}
+    activeAlarmAudioCtx = null;
+  }
+
+  const banner = document.getElementById('bActiveAlarmBanner');
+  if (banner) banner.classList.add('hidden');
+}
+
+function playFallbackHonkBurst() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (activeAlarmAudioCtx) {
+      try { activeAlarmAudioCtx.close(); } catch (e) {}
+    }
+    const ctx = new AudioCtx();
+    activeAlarmAudioCtx = ctx;
+    const start = ctx.currentTime;
+    [0, 0.42].forEach((delay) => {
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc1.type = 'sawtooth';
+      osc2.type = 'square';
+      osc1.frequency.setValueAtTime(350, start + delay);
+      osc2.frequency.setValueAtTime(440, start + delay);
+      gain.gain.setValueAtTime(0.0001, start + delay);
+      gain.gain.exponentialRampToValueAtTime(0.16, start + delay + 0.025);
+      gain.gain.setValueAtTime(0.16, start + delay + 0.22);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.32);
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(ctx.destination);
+      osc1.start(start + delay);
+      osc2.start(start + delay);
+      osc1.stop(start + delay + 0.34);
+      osc2.stop(start + delay + 0.34);
+    });
+  } catch (e) {}
+}
+
+function startAlarmSound(soundEnabled, reasonLabel = 'Boss / Orb Spawn Alert') {
+  if (!soundEnabled) return;
+  stopAlarmSound();
+  isAlarmRinging = true;
+  activeAlarmLabel = reasonLabel;
+
+  const banner = document.getElementById('bActiveAlarmBanner');
+  const reasonEl = document.getElementById('bActiveAlarmReason');
+  if (banner) banner.classList.remove('hidden');
+  if (reasonEl) reasonEl.textContent = reasonLabel;
+
+  const audioEl = document.getElementById('alarmAudioResource');
+  if (audioEl) {
+    audioEl.currentTime = 0;
+    audioEl.loop = true;
+    const playPromise = audioEl.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // Fallback when alarm.mp3 is absent or autoplay policy blocks audio element
+        playFallbackHonkBurst();
+        alarmLoopInterval = setInterval(() => {
+          if (!isAlarmRinging) return;
+          playFallbackHonkBurst();
+        }, 2200);
+      });
+    }
+  } else {
+    playFallbackHonkBurst();
+    alarmLoopInterval = setInterval(() => {
+      if (!isAlarmRinging) return;
+      playFallbackHonkBurst();
+    }, 2200);
+  }
+}
 
 function clearActiveTimers() {
   if (activeTimerInterval) {
     clearInterval(activeTimerInterval);
     activeTimerInterval = null;
   }
+  stopAlarmSound();
 }
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -1238,8 +1342,8 @@ function renderPromotion() {
    - Live Server Time & Local Time clocks + Weekly Reset countdown
    - Upcoming / Recently Spawned Bosses highlight cards (Next 30m & Live)
    - Consolidated Mirage Ship Layer 1 & Layer 3 table/cards with Layer filter,
-     World filter, Search, Alarm toggles (Web Audio API chime), Weekly Kill checkboxes,
-     and Manual "Killed Now" / custom spawn override timers persisted in localStorage.
+     World filter, Search, Alarm toggles (5-10 min lead time, alarm.mp3 + fallback),
+     Stop Alarm control, Weekly Kill checkboxes, and Manual "Killed Now" timers.
    ============================================================================ */
 function renderBossTracker() {
   clearActiveTimers();
@@ -1301,6 +1405,7 @@ function renderBossTracker() {
     statusFilter: 'ALL',    // 'ALL' | 'ALARMED' | 'ALIVE' | 'UNDONE'
     search: '',
     soundEnabled: true,
+    alarmLeadMinutes: 5,    // 5 - 10 mins advance warning window
     alarms: {},             // { [bossId]: true }
     killedWeekly: {},       // { [bossId]: true }
     manualOverrides: {}     // { [bossId]: targetSpawnEpochMs }
@@ -1315,6 +1420,9 @@ function renderBossTracker() {
     // Fallback to defaults if storage unavailable
   }
 
+  const parsedLead = Number(state.alarmLeadMinutes);
+  state.alarmLeadMinutes = Number.isFinite(parsedLead) ? Math.min(10, Math.max(5, Math.round(parsedLead))) : 5;
+
   // Enable alarms by default on first visit if empty
   if (Object.keys(state.alarms).length === 0) {
     MIRAGE_BOSSES.forEach((b) => { state.alarms[b.id] = true; });
@@ -1328,40 +1436,6 @@ function renderBossTracker() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch (e) {}
   }
-
-  // Web Audio double car-horn style alert for Void Orb spawns.
-  // Uses a low, harmonically rich two-tone "honk-honk" without external audio files.
-  function playVoidOrbHonk() {
-    if (!state.soundEnabled) return;
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      const start = ctx.currentTime;
-      [0, 0.42].forEach((delay) => {
-        const osc1 = ctx.createOscillator();
-        const osc2 = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc1.type = 'sawtooth';
-        osc2.type = 'square';
-        osc1.frequency.setValueAtTime(350, start + delay);
-        osc2.frequency.setValueAtTime(440, start + delay);
-        gain.gain.setValueAtTime(0.0001, start + delay);
-        gain.gain.exponentialRampToValueAtTime(0.16, start + delay + 0.025);
-        gain.gain.setValueAtTime(0.16, start + delay + 0.22);
-        gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.32);
-        osc1.connect(gain);
-        osc2.connect(gain);
-        gain.connect(ctx.destination);
-        osc1.start(start + delay);
-        osc2.start(start + delay);
-        osc1.stop(start + delay + 0.34);
-        osc2.stop(start + delay + 0.34);
-      });
-      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 1200);
-    } catch (e) {}
-  }
-
 
   const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -1511,12 +1585,13 @@ function renderBossTracker() {
     if (countdownEl) countdownEl.textContent = formatDuration(remaining);
     if (nextEl) nextEl.textContent = `Next spawn: ${timeLabel}`;
 
-    // Play one alert when a Void Orb spawn is imminent (once per scheduled spawn).
-    if (state.soundEnabled && remaining <= 1500 && remaining > 0) {
-      const alertKey = `${id}_${next.epoch}`;
+    const leadMs = state.alarmLeadMinutes * 60 * 1000;
+    if (state.soundEnabled && remaining > 0 && remaining <= leadMs) {
+      const alertKey = `${id}_${next.epoch}_${state.alarmLeadMinutes}`;
       if (!alertedVoidOrbKeys.has(alertKey)) {
         alertedVoidOrbKeys.add(alertKey);
-        playVoidOrbHonk();
+        const orbName = id === 'voidOrb1' ? 'Void Orb 1' : 'Void Orb 2';
+        startAlarmSound(true, `${orbName} spawning in ${state.alarmLeadMinutes}m (${timeLabel})`);
       }
     }
   }
@@ -1530,6 +1605,18 @@ function renderBossTracker() {
   }
 
   preview.innerHTML = `
+    <!-- Active Alarm Banner (Shown when alarm.mp3 or fallback alert is ringing) -->
+    <div id="bActiveAlarmBanner" class="${isAlarmRinging ? '' : 'hidden'} bg-rose-950/90 border border-rose-500/70 rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping"></span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-rose-200">Alarm Ringing:</span>
+        <span id="bActiveAlarmReason" class="text-xs sm:text-sm font-bold text-white">${activeAlarmLabel || 'Boss / Orb Spawn Alert'}</span>
+      </div>
+      <button type="button" id="bBannerStopAlarm" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold cursor-pointer">
+        🛑 Stop Alarm
+      </button>
+    </div>
+
     <!-- Top Header & Live Clocks (Mir4 Boss Spawn Tracker Layout) -->
     <div class="bg-slate-900/95 border border-slate-800 rounded-xl p-3.5 sm:p-4 shadow-lg flex flex-col gap-3">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-slate-800">
@@ -1539,10 +1626,10 @@ function renderBossTracker() {
             <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Boss Spawn Tracker — Mirage Ship (Layer 1 & Layer 3)</h1>
             <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${MIRAGE_BOSSES.length} Consolidated Bosses</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Consolidated real-time spawn schedule, live countdowns, audio alerts, and weekly kill checklist for Mirage Ship Layer 1 & Layer 3.</p>
+          <p class="text-xs text-slate-400 mt-0.5">Consolidated real-time spawn schedule, live countdowns, 5–10m advance <code class="text-sky-300">alarm.mp3</code> alerts, stop control, and weekly kill checklist.</p>
         </div>
 
-        <!-- Region & Sound Controls -->
+        <!-- Region, Alarm Lead (5-10m), Sound & Stop Controls -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
             <span class="text-[11px] font-semibold text-slate-400">Server:</span>
@@ -1551,13 +1638,24 @@ function renderBossTracker() {
             </select>
           </div>
 
+          <div class="flex items-center gap-1.5 bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5">
+            <label for="bAlarmLeadSelect" class="text-[11px] font-semibold text-slate-400">Alarm:</label>
+            <select id="bAlarmLeadSelect" aria-label="Alarm advance minutes (5 to 10 minutes)" class="bg-transparent text-xs font-bold text-amber-300 cursor-pointer">
+              ${[5, 6, 7, 8, 9, 10].map((mins) => `<option value="${mins}" class="bg-slate-900 text-white" ${state.alarmLeadMinutes === mins ? 'selected' : ''}>${mins}m before</option>`).join('')}
+            </select>
+          </div>
+
           <button type="button" id="bSoundToggle" class="px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${state.soundEnabled ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}">
             <span id="bSoundIcon">${state.soundEnabled ? '🔊' : '🔇'}</span>
             <span id="bSoundLabel">${state.soundEnabled ? 'Sound ON' : 'Sound OFF'}</span>
           </button>
 
-          <button type="button" id="bTestChime" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer" title="Test spawn alert sound">
+          <button type="button" id="bTestChime" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer" title="Test alarm.mp3 sound">
             🔔 Test
+          </button>
+
+          <button type="button" id="bStopAlarmBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 border border-rose-700/60 text-xs font-bold text-rose-200 cursor-pointer" title="Stop active alarm playback">
+            🛑 Stop Alarm
           </button>
         </div>
       </div>
@@ -1613,7 +1711,7 @@ function renderBossTracker() {
         <div>
           <div class="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-[10px] font-extrabold tracking-widest text-violet-200">SPECIAL SCHEDULE · DISPLAY ONLY</div>
           <h2 class="mt-2 text-lg sm:text-xl font-extrabold text-white">Void Orb Schedule</h2>
-          <p class="mt-1 text-xs text-slate-400">Live countdowns to the next daily spawn. A double honk plays at spawn time when the Boss Spawn Sound setting is ON.</p>
+          <p class="mt-1 text-xs text-slate-400">Live countdowns to the next daily spawn. Plays <code class="text-violet-200">alarm.mp3</code> (with fallback tone) <span id="bVoidOrbLeadText" class="font-bold text-amber-300">${state.alarmLeadMinutes}m</span> before spawn when Sound is ON.</p>
         </div>
         <div class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 min-w-[150px]">
           <div id="voidOrbClockLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
@@ -1765,19 +1863,26 @@ function renderBossTracker() {
     document.getElementById('bLocalDate').textContent = localNow.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.getElementById('bWeeklyReset').textContent = `Weekly Reset: ${formatDuration(getWeeklyResetMs(nowMs))}`;
 
+    const leadMs = state.alarmLeadMinutes * 60 * 1000;
+    const triggeredBosses = [];
+
     // Compute timings for all bosses
     const enriched = MIRAGE_BOSSES.map((b) => {
       const timing = computeBossTiming(b, nowMs);
-      // Trigger chime if alarm active & within 2 seconds of exact spawn
-      if (state.alarms[b.id] && Math.abs(timing.msUntil) <= 1500) {
-        const alertKey = `${b.id}_${Math.floor(timing.nextEpoch / 60000)}`;
+      // Trigger alarm when remaining time is within configured 5-10 minute lead window
+      if (state.alarms[b.id] && timing.msUntil > 0 && timing.msUntil <= leadMs) {
+        const alertKey = `${b.id}_${timing.nextEpoch}_${state.alarmLeadMinutes}`;
         if (!alertedKeys.has(alertKey)) {
           alertedKeys.add(alertKey);
-          playVoidOrbHonk();
+          triggeredBosses.push(`${b.name} (${b.layer === 'Layer 1' ? 'L1' : 'L3'} · ${state.alarmLeadMinutes}m)`);
         }
       }
       return { ...b, timing };
     });
+
+    if (state.soundEnabled && triggeredBosses.length > 0) {
+      startAlarmSound(true, `${triggeredBosses.join(', ')} spawning within ${state.alarmLeadMinutes}m`);
+    }
 
     // Sort by soonest next spawn
     const sortedByNext = [...enriched].sort((a, b) => a.timing.msUntil - b.timing.msUntil);
@@ -1893,7 +1998,6 @@ function renderBossTracker() {
             <span class="px-2 py-0.5 rounded font-bold text-[11px] ${isL1 ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'}">
               ${isL1 ? 'L1' : 'L3'} · ${b.world}
             </span>
-            
           </td>
           <td class="py-2.5 px-3">
             <div class="font-bold text-white ${isDone ? 'line-through text-slate-400' : ''}">${b.name}</div>
@@ -1939,21 +2043,37 @@ function renderBossTracker() {
     updateTrackerUI();
   });
 
+  document.getElementById('bAlarmLeadSelect').addEventListener('change', (e) => {
+    const chosen = Number(e.target.value);
+    state.alarmLeadMinutes = Number.isFinite(chosen) ? Math.min(10, Math.max(5, chosen)) : 5;
+    const voidOrbLeadEl = document.getElementById('bVoidOrbLeadText');
+    if (voidOrbLeadEl) voidOrbLeadEl.textContent = `${state.alarmLeadMinutes}m`;
+    saveState();
+    updateTrackerUI();
+  });
+
   document.getElementById('bSoundToggle').addEventListener('click', () => {
     state.soundEnabled = !state.soundEnabled;
     const btn = document.getElementById('bSoundToggle');
     btn.className = `px-3 py-1.5 rounded-lg border text-xs font-bold flex items-center gap-1.5 cursor-pointer ${state.soundEnabled ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`;
     document.getElementById('bSoundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
     document.getElementById('bSoundLabel').textContent = state.soundEnabled ? 'Sound ON' : 'Sound OFF';
-    if (state.soundEnabled) playVoidOrbHonk();
+    if (!state.soundEnabled) {
+      stopAlarmSound();
+    }
     saveState();
   });
 
   document.getElementById('bTestChime').addEventListener('click', () => {
-    const prev = state.soundEnabled;
-    state.soundEnabled = true;
-    playVoidOrbHonk();
-    state.soundEnabled = prev;
+    startAlarmSound(true, `Test alarm (${state.alarmLeadMinutes}m setting active)`);
+  });
+
+  document.getElementById('bStopAlarmBtn').addEventListener('click', () => {
+    stopAlarmSound();
+  });
+
+  document.getElementById('bBannerStopAlarm').addEventListener('click', () => {
+    stopAlarmSound();
   });
 
   preview.querySelectorAll('.boss-filter-btn').forEach((btn) => {
