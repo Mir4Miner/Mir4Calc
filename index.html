@@ -1342,7 +1342,7 @@ function renderPromotion() {
    - Live Server Time & Local Time clocks + Weekly Reset countdown
    - Upcoming / Recently Spawned Bosses highlight cards (Next 30m & Live)
    - Consolidated Mirage Ship Layer 1 & Layer 3 table/cards with Layer filter,
-     World filter, Search, Alarm toggles (5-10 min lead time, alarm.mp3 + fallback),
+     World filter, Alarm toggles (5-10 min lead time, alarm.mp3 + fallback),
      Stop Alarm control, Weekly Kill checkboxes, and Manual "Killed Now" timers.
    ============================================================================ */
 function renderBossTracker() {
@@ -1449,9 +1449,12 @@ function renderBossTracker() {
     return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
   }
 
-  // Compute Server Time Date parts given UTC epoch ms and region offset
+  // Server schedule times are fixed-offset wall-clock times, independent of
+  // the computer's display timezone. Use the same UTC epoch for both the
+  // server clock and spawn targets so countdowns cannot drift by local TZ/DST.
   function getServerParts(nowMs, offsetHours) {
-    const shifted = new Date(nowMs + offsetHours * 3600000);
+    const shiftedMs = nowMs + offsetHours * 3600000;
+    const shifted = new Date(shiftedMs);
     return {
       year: shifted.getUTCFullYear(),
       month: shifted.getUTCMonth(),
@@ -1463,9 +1466,27 @@ function renderBossTracker() {
     };
   }
 
-  // Convert a server-time (Y, M, D, HH, MM) into UTC epoch ms
   function serverTimeToEpoch(year, month, date, hh, mm, offsetHours) {
-    return Date.UTC(year, month, date, hh, mm, 0, 0) - offsetHours * 3600000;
+    const serverWallClockAsUtc = Date.UTC(year, month, date, hh, mm, 0, 0);
+    return serverWallClockAsUtc - (offsetHours * 60 * 60 * 1000);
+  }
+
+  // Boss schedule entries, like the Void Orb schedule, are based on ASIA UTC+8.
+  // Convert them to the selected server region before calculating countdowns.
+  function getBossTimesForSelectedRegion(times) {
+    const offsetDifferenceMinutes = (REGIONS[state.region].offset - 8) * 60;
+    return times.map((time) => {
+      const [hours, minutes] = time.split(':').map(Number);
+      const converted = ((hours * 60 + minutes + offsetDifferenceMinutes) % 1440 + 1440) % 1440;
+      return `${pad2(Math.floor(converted / 60))}:${pad2(converted % 60)}`;
+    });
+  }
+
+  function formatTime12(time24) {
+    const [rawHours, minutes] = String(time24).split(':').map(Number);
+    const hours = ((rawHours || 0) % 24 + 24) % 24;
+    const hour12 = hours % 12 || 12;
+    return `${pad2(hour12)}:${pad2(minutes || 0)} ${hours >= 12 ? 'PM' : 'AM'}`;
   }
 
   // Compute Next Spawn & Most Recent Spawn for a Mirage Boss
@@ -1488,31 +1509,34 @@ function renderBossTracker() {
           msUntil: diff,
           isLive: diff <= 0 && diff >= -15 * 60000,
           sinceSpawnMs: diff < 0 ? Math.abs(diff) : null,
-          nextServerStr: `${pad2(srv.hours)}:${pad2(srv.minutes)}`,
-          nextLocalStr: `${pad2(loc.getHours())}:${pad2(loc.getMinutes())}`,
+          nextServerStr: formatClock12(srv.hours, srv.minutes, 0).replace(/:00 /, ' '),
+          nextLocalStr: formatClock12(loc.getHours(), loc.getMinutes(), 0).replace(/:00 /, ' '),
           isManual: true
         };
       }
     }
 
+    // Use the same next-spawn search pattern as the working Void Orb timer:
+    // scan today's and tomorrow's schedule entries and select the nearest
+    // future server-time epoch. This keeps both countdowns on one calculation.
     const srvNow = getServerParts(nowMs, offset);
-    const candidates = [];
-
-    // Check yesterday, today, and tomorrow in server time
-    for (let dayDelta = -1; dayDelta <= 1; dayDelta++) {
-      for (const tStr of boss.times) {
-        const [hh, mm] = tStr.split(':').map(Number);
-        const epoch = serverTimeToEpoch(srvNow.year, srvNow.month, srvNow.date + dayDelta, hh, mm, offset);
-        candidates.push({ epoch, serverStr: tStr });
-      }
-    }
-    candidates.sort((a, b) => a.epoch - b.epoch);
-
-    let lastPast = null;
     let nextFuture = null;
-    for (const c of candidates) {
-      if (c.epoch <= nowMs) lastPast = c;
-      else if (!nextFuture) nextFuture = c;
+    let lastPast = null;
+
+    const regionTimes = getBossTimesForSelectedRegion(boss.times);
+    for (let dayAhead = -1; dayAhead <= 1; dayAhead++) {
+      const date = new Date(Date.UTC(srvNow.year, srvNow.month, srvNow.date + dayAhead));
+      for (const tStr of regionTimes) {
+        const [hh, mm] = tStr.split(':').map(Number);
+        const epoch = serverTimeToEpoch(
+          date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), hh, mm, offset
+        );
+        if (epoch <= nowMs && (!lastPast || epoch > lastPast.epoch)) {
+          lastPast = { epoch, serverStr: tStr };
+        } else if (epoch > nowMs && (!nextFuture || epoch < nextFuture.epoch)) {
+          nextFuture = { epoch, serverStr: tStr };
+        }
+      }
     }
 
     // Consider a boss "LIVE / Recently Spawned" within 15 minutes after spawn
@@ -1520,7 +1544,7 @@ function renderBossTracker() {
     const sinceSpawnMs = lastPast ? nowMs - lastPast.epoch : Infinity;
     const isLive = sinceSpawnMs >= 0 && sinceSpawnMs <= LIVE_WINDOW_MS;
 
-    const target = nextFuture || candidates[candidates.length - 1];
+    const target = nextFuture;
     const locDate = new Date(target.epoch);
 
     return {
@@ -1528,9 +1552,9 @@ function renderBossTracker() {
       msUntil: target.epoch - nowMs,
       isLive,
       sinceSpawnMs: isLive ? sinceSpawnMs : null,
-      lastServerStr: lastPast ? lastPast.serverStr : '',
-      nextServerStr: target.serverStr,
-      nextLocalStr: `${pad2(locDate.getHours())}:${pad2(locDate.getMinutes())}`,
+      lastServerStr: lastPast ? formatTime12(lastPast.serverStr) : '',
+      nextServerStr: formatTime12(target.serverStr),
+      nextLocalStr: formatClock12(locDate.getHours(), locDate.getMinutes(), 0).replace(/:00 /, ' '),
       isManual: false
     };
   }
@@ -1661,23 +1685,17 @@ function renderBossTracker() {
       </div>
 
       <!-- 4 Live Telemetry KPI Cards (Server Time, Local Time, Next Boss, Weekly Progress) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
         <div class="bg-slate-950/90 border border-sky-500/25 rounded-xl p-3">
           <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
             <span>SERVER TIME</span>
-            <span id="bServerRegionBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">${state.region}</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="bClockSyncBadge" title="Click to re-sync clock with internet time" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 font-bold cursor-pointer hover:text-white">Syncing…</button>
+              <span id="bServerRegionBadge" class="text-[10px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-bold">${state.region}</span>
+            </div>
           </div>
           <div id="bServerClock" class="text-xl sm:text-2xl font-extrabold text-sky-300 font-mono mt-1">--:--:--</div>
           <div id="bWeeklyReset" class="text-[11px] text-slate-500 mt-0.5">Weekly Reset: --d --h</div>
-        </div>
-
-        <div class="bg-slate-950/90 border border-slate-800 rounded-xl p-3">
-          <div class="flex items-center justify-between text-[11px] text-slate-400 font-semibold">
-            <span>MY LOCAL TIME</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">DEVICE</span>
-          </div>
-          <div id="bLocalClock" class="text-xl sm:text-2xl font-extrabold text-white font-mono mt-1">--:--:--</div>
-          <div id="bLocalDate" class="text-[11px] text-slate-500 mt-0.5">---</div>
         </div>
 
         <div class="bg-slate-950/90 border border-amber-500/25 rounded-xl p-3 glow-legend">
@@ -1795,15 +1813,13 @@ function renderBossTracker() {
           </select>
         </div>
 
-        <!-- Search & Bulk Alarm Actions -->
+        <!-- Bulk Alarm & Manual Timer Reset Actions -->
         <div class="flex flex-wrap items-center gap-2">
-          <div class="relative flex-1 sm:w-56">
-            <input type="text" id="bSearchInput" value="${state.search}" placeholder="Search boss, map, or W1–W8..."
-              class="w-full pl-3 pr-7 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs font-medium text-white placeholder-slate-500">
-            <button type="button" id="bClearSearch" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs cursor-pointer" title="Clear search">✕</button>
-          </div>
           <button type="button" id="bToggleAllAlarms" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 cursor-pointer">
             🔔 Toggle All
+          </button>
+          <button type="button" id="bClearAllManual" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 hover:text-white cursor-pointer" title="Revert all manual timers back to fixed server schedule">
+            ↺
           </button>
         </div>
       </div>
@@ -1816,8 +1832,7 @@ function renderBossTracker() {
               <th class="py-2.5 px-3 font-bold w-10 text-center">Done</th>
               <th class="py-2.5 px-3 font-bold">Layer / World</th>
               <th class="py-2.5 px-3 font-bold">Boss & Location</th>
-              <th class="py-2.5 px-3 font-bold text-center">Schedule</th>
-              <th class="py-2.5 px-3 font-bold">Next Spawn (Server / Local)</th>
+              <th class="py-2.5 px-3 font-bold">Spawn Schedule</th>
               <th class="py-2.5 px-3 font-bold">Countdown / Status</th>
               <th class="py-2.5 px-3 font-bold text-right">Actions</th>
             </tr>
@@ -1834,12 +1849,71 @@ function renderBossTracker() {
     return `${pad2(hour12)}:${pad2(minutes)}:${pad2(seconds)} ${period}`;
   }
 
+  // Synchronize the schedule/countdown clock with an internet time source.
+  // timeapi.io returns Asia/Manila wall-clock time without an offset suffix, so we
+  // normalize fractional seconds and append +08:00 to avoid local-timezone drift.
+  let syncedClockOffsetMs = 0;
+  let clockSyncSucceeded = false;
+  function getTrackerNowMs() { return Date.now() + syncedClockOffsetMs; }
+  function parseManilaDateTimeMs(rawDateTime) {
+    if (typeof rawDateTime !== 'string') return NaN;
+    const trimmed = rawDateTime.trim();
+    if (/(Z|[+-]\d{2}:?\d{2})$/i.test(trimmed)) {
+      return Date.parse(trimmed);
+    }
+    const normalized = trimmed.replace(/(\.\d{3})\d+$/, '$1');
+    return Date.parse(`${normalized}+08:00`);
+  }
+  function updateSyncBadgeUI() {
+    const badge = document.getElementById('bClockSyncBadge');
+    if (!badge) return;
+    if (clockSyncSucceeded) {
+      const driftSec = Math.round(syncedClockOffsetMs / 1000);
+      const driftLabel = Math.abs(driftSec) >= 2 ? ` (${driftSec > 0 ? '+' : ''}${driftSec}s)` : '';
+      badge.textContent = `● Synced${driftLabel}`;
+      badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-bold cursor-pointer hover:bg-emerald-500/25';
+    } else {
+      badge.textContent = '○ Local Clock';
+      badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold cursor-pointer hover:bg-amber-500/25';
+    }
+  }
+  async function syncTrackerClock() {
+    const requestStart = Date.now();
+    try {
+      const response = await fetch('https://timeapi.io/api/Time/current/zone?timeZone=Asia/Manila', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`Time service returned ${response.status}`);
+      const data = await response.json();
+      const serverMs = parseManilaDateTimeMs(data.dateTime);
+      if (!Number.isFinite(serverMs)) throw new Error('Invalid time response');
+      const requestEnd = Date.now();
+      syncedClockOffsetMs = serverMs - (requestStart + requestEnd) / 2;
+      clockSyncSucceeded = true;
+      updateSyncBadgeUI();
+      updateTrackerUI();
+    } catch (error) {
+      // Keep the device clock as a fallback when offline or the service fails.
+      clockSyncSucceeded = false;
+      updateSyncBadgeUI();
+    }
+  }
+  syncTrackerClock();
+  setInterval(syncTrackerClock, 5 * 60 * 1000);
+
+  function getManilaParts(timestamp) {
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Manila', year: 'numeric', month: 'short', day: 'numeric',
+      weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+    }).formatToParts(new Date(timestamp));
+    const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+    let hours = Number(values.hour);
+    if (hours === 24) hours = 0;
+    return { hours, minutes: Number(values.minute), seconds: Number(values.second), dateLabel: `${values.weekday}, ${values.month} ${values.day}` };
+  }
+
   function updateTrackerUI() {
-    const nowMs = Date.now();
+    const nowMs = getTrackerNowMs();
     const offset = REGIONS[state.region].offset;
     const srv = getServerParts(nowMs, offset);
-    const localNow = new Date(nowMs);
-
     // Update Clocks
     const srvClockEl = document.getElementById('bServerClock');
     if (!srvClockEl) return; // Tab switched
@@ -1859,8 +1933,6 @@ function renderBossTracker() {
       updateVoidOrbCountdown('voidOrb1', VOID_ORB_SCHEDULES.orb1, nowMs);
       updateVoidOrbCountdown('voidOrb2', VOID_ORB_SCHEDULES.orb2, nowMs);
     }
-    document.getElementById('bLocalClock').textContent = formatClock12(localNow.getHours(), localNow.getMinutes(), localNow.getSeconds());
-    document.getElementById('bLocalDate').textContent = localNow.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.getElementById('bWeeklyReset').textContent = `Weekly Reset: ${formatDuration(getWeeklyResetMs(nowMs))}`;
 
     const leadMs = state.alarmLeadMinutes * 60 * 1000;
@@ -1870,7 +1942,7 @@ function renderBossTracker() {
     const enriched = MIRAGE_BOSSES.map((b) => {
       const timing = computeBossTiming(b, nowMs);
       // Trigger alarm when remaining time is within configured 5-10 minute lead window
-      if (state.alarms[b.id] && timing.msUntil > 0 && timing.msUntil <= leadMs) {
+      if (state.alarms[b.id] && !state.killedWeekly[b.id] && timing.msUntil > 0 && timing.msUntil <= leadMs) {
         const alertKey = `${b.id}_${timing.nextEpoch}_${state.alarmLeadMinutes}`;
         if (!alertedKeys.has(alertKey)) {
           alertedKeys.add(alertKey);
@@ -1903,8 +1975,9 @@ function renderBossTracker() {
     document.getElementById('bWeeklyBar').style.width = `${((killedTotal / killTrackedBosses.length) * 100).toFixed(1)}%`;
 
     // Render Spotlight Cards (Live bosses first, then soonest upcoming)
-    const liveBosses = enriched.filter((b) => b.timing.isLive);
-    const upcomingBosses = sortedByNext.filter((b) => !b.timing.isLive);
+    const spotlightEligible = enriched.filter((b) => !state.killedWeekly[b.id]);
+    const liveBosses = spotlightEligible.filter((b) => b.timing.isLive);
+    const upcomingBosses = spotlightEligible.filter((b) => !b.timing.isLive).sort((a, b) => a.timing.msUntil - b.timing.msUntil);
     const spotlightList = [...liveBosses, ...upcomingBosses].slice(0, 4);
 
     document.getElementById('bSpotlightSummary').textContent = liveBosses.length > 0
@@ -1935,7 +2008,6 @@ function renderBossTracker() {
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
             <div>
-              <div class="text-[10px] text-slate-400">${b.timing.isLive ? `Spawned ${b.timing.lastServerStr}` : `Next ${b.timing.nextServerStr} SRV (${b.timing.nextLocalStr} LOC)`}</div>
               <div class="font-mono font-extrabold ${b.timing.isLive ? 'text-emerald-400' : isSoon ? 'text-amber-300' : 'text-sky-300'}">
                 ${b.timing.isLive ? `Up ${formatDuration(b.timing.sinceSpawnMs)} ago` : formatDuration(b.timing.msUntil)}
               </div>
@@ -1949,16 +2021,11 @@ function renderBossTracker() {
     }).join('');
 
     // Filter Consolidated Table
-    const q = state.search.trim().toLowerCase();
     const filtered = sortedByNext.filter((b) => {
       if (state.layerFilter !== 'ALL' && b.layer !== state.layerFilter) return false;
       if (state.statusFilter === 'ALIVE' && !(b.timing.isLive || b.timing.msUntil <= 30 * 60000)) return false;
       if (state.statusFilter === 'ALARMED' && !state.alarms[b.id]) return false;
       if (state.statusFilter === 'UNDONE' && state.killedWeekly[b.id]) return false;
-      if (q) {
-        const hay = `${b.name} ${b.map} ${b.layer} ${b.world} lv.${b.lv}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
       return true;
     });
 
@@ -1966,7 +2033,7 @@ function renderBossTracker() {
     if (filtered.length === 0) {
       tbody.innerHTML = `
         <tr>
-          <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+          <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
             No Mirage Ship Layer 1 or Layer 3 bosses match your current filter.
           </td>
         </tr>
@@ -2003,20 +2070,9 @@ function renderBossTracker() {
             <div class="font-bold text-white ${isDone ? 'line-through text-slate-400' : ''}">${b.name}</div>
             <div class="text-[11px] text-slate-400">${b.map}</div>
           </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-bold text-slate-300">
-              Daily · ${b.times.length} times
-            </span>
-          </td>
-          <td class="py-2.5 px-3 whitespace-nowrap">
-            <div class="font-bold text-slate-200">
-              ${b.timing.nextServerStr} <span class="text-[10px] text-sky-400 font-semibold">SRV</span>
-              <span class="text-slate-600 mx-1">/</span>
-              ${b.timing.nextLocalStr} <span class="text-[10px] text-slate-400 font-semibold">LOC</span>
-              ${b.timing.isManual ? '<span class="ml-1 text-[10px] px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">Manual</span>' : ''}
-            </div>
-            <div class="text-[10px] text-slate-500 mt-0.5 truncate max-w-[210px]" title="Server spawn hours: ${b.times.join(', ')}">
-              Schedule: ${b.times.join(' · ')}
+          <td class="py-2.5 px-3 min-w-[190px] max-w-[300px]">
+            <div class="text-[11px] leading-relaxed text-slate-300 whitespace-normal break-words" title="Server spawn hours: ${getBossTimesForSelectedRegion(b.times).map(formatTime12).join(', ')}">
+              ${getBossTimesForSelectedRegion(b.times).map(formatTime12).join(' · ')}
             </div>
           </td>
           <td class="py-2.5 px-3 whitespace-nowrap">
@@ -2027,7 +2083,7 @@ function renderBossTracker() {
               <button type="button" data-alarm-id="${b.id}" class="px-2 py-1 rounded-lg border text-xs font-bold cursor-pointer ${isAlarm ? 'bg-amber-500/15 border-amber-500/40 text-amber-300' : 'bg-slate-900 border-slate-800 text-slate-500 hover:text-slate-300'}" title="Toggle spawn chime">
                 ${isAlarm ? '🔔' : '🔕'}
               </button>
-              ${b.isUnkillable ? '<span class="px-2 py-1 rounded-lg bg-violet-500/10 border border-violet-500/25 text-[10px] font-bold text-violet-300">SCHEDULE ONLY</span>' : `<button type="button" data-kill-now="${b.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700 text-[11px] font-bold text-slate-200 hover:text-rose-200 cursor-pointer" title="Set a manual timer using the shortest listed schedule gap (+${b.intervalH}h)">⚔️ Kill Now</button>${b.timing.isManual ? `<button type="button" data-clear-manual="${b.id}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-400 hover:text-white cursor-pointer" title="Revert to fixed server schedule">↺</button>` : ''}`}
+              ${b.isUnkillable ? '<span class="px-2 py-1 rounded-lg bg-violet-500/10 border border-violet-500/25 text-[10px] font-bold text-violet-300">SCHEDULE ONLY</span>' : `<button type="button" data-kill-now="${b.id}" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-700 text-[11px] font-bold text-slate-200 hover:text-rose-200 cursor-pointer ${b.timing.isManual ? 'ring-1 ring-amber-400/50 text-amber-200' : ''}" title="${b.timing.isManual ? 'Manual timer active — use ↺ at top to reset' : `Set a manual timer using the shortest listed schedule gap (+${b.intervalH}h)`}">⚔️ Kill Now</button>`}
             </div>
           </td>
         </tr>
@@ -2036,6 +2092,12 @@ function renderBossTracker() {
   }
 
   // Event Listeners
+  document.getElementById('bClockSyncBadge').addEventListener('click', () => {
+    const badge = document.getElementById('bClockSyncBadge');
+    if (badge) badge.textContent = 'Syncing…';
+    syncTrackerClock();
+  });
+
   document.getElementById('bRegionSelect').addEventListener('change', (e) => {
     state.region = e.target.value;
     document.getElementById('bServerRegionBadge').textContent = state.region;
@@ -2093,22 +2155,15 @@ function renderBossTracker() {
     updateTrackerUI();
   });
 
-  document.getElementById('bSearchInput').addEventListener('input', (e) => {
-    state.search = e.target.value;
-    saveState();
-    updateTrackerUI();
-  });
-
-  document.getElementById('bClearSearch').addEventListener('click', () => {
-    state.search = '';
-    document.getElementById('bSearchInput').value = '';
-    saveState();
-    updateTrackerUI();
-  });
-
   document.getElementById('bToggleAllAlarms').addEventListener('click', () => {
     const anyOff = MIRAGE_BOSSES.some((b) => !state.alarms[b.id]);
     MIRAGE_BOSSES.forEach((b) => { state.alarms[b.id] = anyOff; });
+    saveState();
+    updateTrackerUI();
+  });
+
+  document.getElementById('bClearAllManual').addEventListener('click', () => {
+    state.manualOverrides = {};
     saveState();
     updateTrackerUI();
   });
@@ -2135,7 +2190,7 @@ function renderBossTracker() {
       const id = killBtn.dataset.killNow;
       const boss = MIRAGE_BOSSES.find((b) => b.id === id);
       if (boss && !boss.isUnkillable) {
-        state.manualOverrides[id] = Date.now() + boss.intervalH * 3600000;
+        state.manualOverrides[id] = getTrackerNowMs() + boss.intervalH * 3600000;
         state.killedWeekly[id] = true;
         saveState();
         updateTrackerUI();
@@ -2143,13 +2198,7 @@ function renderBossTracker() {
       return;
     }
 
-    const clearManualBtn = e.target.closest('button[data-clear-manual]');
-    if (clearManualBtn) {
-      const id = clearManualBtn.dataset.clearManual;
-      delete state.manualOverrides[id];
-      saveState();
-      updateTrackerUI();
-    }
+
   });
 
   preview.addEventListener('change', (e) => {
