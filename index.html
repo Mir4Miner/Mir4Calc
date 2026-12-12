@@ -99,7 +99,7 @@
         </div>
         <div>
           <div class="text-sm sm:text-base font-extrabold tracking-wider text-white leading-none">MVP NAMBAWAN!</div>
-          <div class="text-[11px] text-slate-400 mt-0.5">MIR4 Economy, Crafting & Boss Suite</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">🅺🅾🅺🅰🅺 ⊙﹏⊙</div>
         </div>
       </div>
 
@@ -170,39 +170,6 @@ function stopAlarmSound() {
   if (banner) banner.classList.add('hidden');
 }
 
-function playFallbackHonkBurst() {
-  try {
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (activeAlarmAudioCtx) {
-      try { activeAlarmAudioCtx.close(); } catch (e) {}
-    }
-    const ctx = new AudioCtx();
-    activeAlarmAudioCtx = ctx;
-    const start = ctx.currentTime;
-    [0, 0.42].forEach((delay) => {
-      const osc1 = ctx.createOscillator();
-      const osc2 = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc1.type = 'sawtooth';
-      osc2.type = 'square';
-      osc1.frequency.setValueAtTime(350, start + delay);
-      osc2.frequency.setValueAtTime(440, start + delay);
-      gain.gain.setValueAtTime(0.0001, start + delay);
-      gain.gain.exponentialRampToValueAtTime(0.16, start + delay + 0.025);
-      gain.gain.setValueAtTime(0.16, start + delay + 0.22);
-      gain.gain.exponentialRampToValueAtTime(0.0001, start + delay + 0.32);
-      osc1.connect(gain);
-      osc2.connect(gain);
-      gain.connect(ctx.destination);
-      osc1.start(start + delay);
-      osc2.start(start + delay);
-      osc1.stop(start + delay + 0.34);
-      osc2.stop(start + delay + 0.34);
-    });
-  } catch (e) {}
-}
-
 function startAlarmSound(soundEnabled, reasonLabel = 'Boss / Orb Spawn Alert') {
   if (!soundEnabled) return;
   stopAlarmSound();
@@ -221,19 +188,14 @@ function startAlarmSound(soundEnabled, reasonLabel = 'Boss / Orb Spawn Alert') {
     const playPromise = audioEl.play();
     if (playPromise && typeof playPromise.catch === 'function') {
       playPromise.catch(() => {
-        // Fallback when alarm.mp3 is absent or autoplay policy blocks audio element
-        playFallbackHonkBurst();
         alarmLoopInterval = setInterval(() => {
           if (!isAlarmRinging) return;
-          playFallbackHonkBurst();
         }, 2200);
       });
     }
   } else {
-    playFallbackHonkBurst();
     alarmLoopInterval = setInterval(() => {
       if (!isAlarmRinging) return;
-      playFallbackHonkBurst();
     }, 2200);
   }
 }
@@ -1359,7 +1321,7 @@ function renderBossTracker() {
     NA:     { label: 'NA (UTC-4)',     offset: -4 }
   };
 
-  // Boss schedule copied from the reference tracker: Mirage Ship - Layer 3 and Layer 1 only.
+  // Boss schedule
   const MIRAGE_BOSSES = [
     { id: 'l3-mata', layer: 'Layer 3', world: 'W1', lv: '—', map: "Bullface Forest", name: "Mata", intervalH: 2, times: ["02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00", "24:00"] },
     { id: 'l3-boltox', layer: 'Layer 3', world: 'W1', lv: '—', map: "Demon Bull Temple 1F", name: "Boltox", intervalH: 2, times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
@@ -1417,7 +1379,6 @@ function renderBossTracker() {
       state = { ...state, ...saved };
     }
   } catch (e) {
-    // Fallback to defaults if storage unavailable
   }
 
   const parsedLead = Number(state.alarmLeadMinutes);
@@ -1449,9 +1410,6 @@ function renderBossTracker() {
     return `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
   }
 
-  // Server schedule times are fixed-offset wall-clock times, independent of
-  // the computer's display timezone. Use the same UTC epoch for both the
-  // server clock and spawn targets so countdowns cannot drift by local TZ/DST.
   function getServerParts(nowMs, offsetHours) {
     const shiftedMs = nowMs + offsetHours * 3600000;
     const shifted = new Date(shiftedMs);
@@ -1471,8 +1429,6 @@ function renderBossTracker() {
     return serverWallClockAsUtc - (offsetHours * 60 * 60 * 1000);
   }
 
-  // Boss schedule entries, like the Void Orb schedule, are based on ASIA UTC+8.
-  // Convert them to the selected server region before calculating countdowns.
   function getBossTimesForSelectedRegion(times) {
     const offsetDifferenceMinutes = (REGIONS[state.region].offset - 8) * 60;
     return times.map((time) => {
@@ -1516,9 +1472,6 @@ function renderBossTracker() {
       }
     }
 
-    // Use the same next-spawn search pattern as the working Void Orb timer:
-    // scan today's and tomorrow's schedule entries and select the nearest
-    // future server-time epoch. This keeps both countdowns on one calculation.
     const srvNow = getServerParts(nowMs, offset);
     let nextFuture = null;
     let lastPast = null;
@@ -1559,8 +1512,6 @@ function renderBossTracker() {
     };
   }
 
-  // Void Orb schedules are published in ASIA server time (UTC+8).
-  // Convert those fixed spawn instants into the currently selected server time.
   const VOID_ORB_SCHEDULES = {
     orb1: ['03:00', '09:00', '15:00', '21:00'],
     orb2: ['05:00', '11:00', '17:00', '23:00']
@@ -1648,9 +1599,7 @@ function renderBossTracker() {
           <div class="flex items-center gap-2 flex-wrap">
             <span class="text-base sm:text-lg">☠️</span>
             <h1 class="text-base sm:text-lg font-extrabold text-white tracking-tight">Boss Spawn Tracker — Mirage Ship (Layer 1 & Layer 3)</h1>
-            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">${MIRAGE_BOSSES.length} Consolidated Bosses</span>
           </div>
-          <p class="text-xs text-slate-400 mt-0.5">Consolidated real-time spawn schedule, live countdowns, 5–10m advance <code class="text-sky-300">alarm.mp3</code> alerts, stop control, and weekly kill checklist.</p>
         </div>
 
         <!-- Region, Alarm Lead (5-10m), Sound & Stop Controls -->
@@ -1727,15 +1676,13 @@ function renderBossTracker() {
     <section class="rounded-2xl border border-violet-500/30 bg-gradient-to-br from-violet-950/60 via-slate-900 to-slate-950 p-4 sm:p-5 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
-          <div class="inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-[10px] font-extrabold tracking-widest text-violet-200">SPECIAL SCHEDULE · DISPLAY ONLY</div>
           <h2 class="mt-2 text-lg sm:text-xl font-extrabold text-white">Void Orb Schedule</h2>
-          <p class="mt-1 text-xs text-slate-400">Live countdowns to the next daily spawn. Plays <code class="text-violet-200">alarm.mp3</code> (with fallback tone) <span id="bVoidOrbLeadText" class="font-bold text-amber-300">${state.alarmLeadMinutes}m</span> before spawn when Sound is ON.</p>
         </div>
-        <div class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 min-w-[150px]">
-          <div id="voidOrbClockLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
-          <div id="voidOrbClock" class="mt-1 font-mono text-xl font-extrabold text-sky-300">--:--:--</div>
-          <div id="voidOrbOffset" class="text-[10px] text-slate-500">UTC+8</div>
-        </div>
+<div style="display: none;" class="rounded-xl border border-slate-700 bg-slate-950/70 px-3 py-2 min-w-[150px]">
+  <div id="voidOrbClockLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ASIA Server Time</div>
+  <div id="voidOrbClock" class="mt-1 font-mono text-xl font-extrabold text-sky-300">--:--:--</div>
+  <div id="voidOrbOffset" class="text-[10px] text-slate-500">UTC+8</div>
+</div>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <article class="rounded-xl border border-violet-500/30 bg-slate-950/70 p-4">
@@ -1773,7 +1720,6 @@ function renderBossTracker() {
           </div>
         </article>
       </div>
-      <p class="mt-3 text-center text-[10px] text-slate-500">Schedule remains visible continuously · times follow the selected server region · sound alerts use the global Sound ON/OFF control</p>
     </section>
 
     <!-- Upcoming & Recently Spawned Strip -->
@@ -1849,9 +1795,6 @@ function renderBossTracker() {
     return `${pad2(hour12)}:${pad2(minutes)}:${pad2(seconds)} ${period}`;
   }
 
-  // Synchronize the schedule/countdown clock with an internet time source.
-  // timeapi.io returns Asia/Manila wall-clock time without an offset suffix, so we
-  // normalize fractional seconds and append +08:00 to avoid local-timezone drift.
   let syncedClockOffsetMs = 0;
   let clockSyncSucceeded = false;
   function getTrackerNowMs() { return Date.now() + syncedClockOffsetMs; }
@@ -2020,7 +1963,6 @@ function renderBossTracker() {
       `;
     }).join('');
 
-    // Filter Consolidated Table
     const filtered = sortedByNext.filter((b) => {
       if (state.layerFilter !== 'ALL' && b.layer !== state.layerFilter) return false;
       if (state.statusFilter === 'ALIVE' && !(b.timing.isLive || b.timing.msUntil <= 30 * 60000)) return false;
