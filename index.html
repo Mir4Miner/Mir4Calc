@@ -103,8 +103,13 @@ html {
     <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand -->
       <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm text-white shadow-md shadow-sky-500/20">
-          M4
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm text-white shadow-md shadow-sky-500/20 overflow-hidden shrink-0">
+          <img
+            src="kokak-logo.png"
+            alt="MVPNAMBAWAN"
+            class="w-full h-full object-cover"
+            onerror="this.remove(); this.parentElement.textContent='M4';"
+          />
         </div>
         <div>
           <div class="text-sm sm:text-base font-extrabold tracking-wider text-white leading-none">MVP NAMBAWAN!</div>
