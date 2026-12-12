@@ -12,6 +12,9 @@
     color-scheme: dark;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
   }
+html {
+  scrollbar-gutter: stable;
+}
   body {
     background-color: #0b1120;
     color: #f8fafc;
@@ -19,10 +22,16 @@
     min-height: 100vh;
     overflow-x: hidden;
   }
-  /* Subtle gaming grid background */
+  /* kokak.png fixed background + subtle gaming grid overlay */
   .bg-grid {
-    background-image: radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px);
-    background-size: 24px 24px;
+    background-image:
+      radial-gradient(rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+      linear-gradient(rgba(11, 17, 32, 0.72), rgba(11, 17, 32, 0.82)),
+      url('kokak.png');
+    background-size: 24px 24px, cover, cover;
+    background-position: top left, center, center;
+    background-repeat: repeat, no-repeat, no-repeat;
+    background-attachment: fixed, fixed, fixed;
   }
   /* Custom scrollbar */
   ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -2170,6 +2179,8 @@ function showTab(app) {
   if (app === 'constitution') return renderConstitution();
   if (app === 'dragon') return renderDragon();
 }
+
+window.scrollTo({ top: 0, behavior: 'instant' });
 
 nav.addEventListener('click', (e) => {
   const btn = e.target.closest('button[data-app]');
